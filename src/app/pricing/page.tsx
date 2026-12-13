@@ -6,8 +6,11 @@ import PricingManager from "@/components/pricing/PricingManager";
 export default function PricingPage() {
   return (
     <DashboardShell
-      searchPlaceholder="ابحث في الباقات، المميزات، أو الإضافات (عربي أو إنجليزي)..."
-      primaryActionLabel="إضافة باقة"
+      searchPlaceholder={{
+        ar: "ابحث في الباقات، المميزات، أو الإضافات (عربي أو إنجليزي)...",
+        en: "Search packages, features, or add-ons...",
+      }}
+      primaryActionLabel={{ ar: "إضافة باقة", en: "Add Package" }}
     >
       {({ searchQuery, quickAddOpen, onCloseQuickAdd }) => (
         <PricingManager

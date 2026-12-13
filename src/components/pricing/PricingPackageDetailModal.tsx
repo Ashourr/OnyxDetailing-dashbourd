@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import type { ContentLocale } from "@/data/types";
 import type { PricingPackageItem } from "@/data/pricing";
+import { useLocale } from "@/components/providers/LocaleProvider";
 
 interface PricingPackageDetailModalProps {
   item: PricingPackageItem | null;
@@ -29,6 +30,7 @@ export default function PricingPackageDetailModal({
   onEdit,
   onDelete,
 }: PricingPackageDetailModalProps) {
+  const { pick } = useLocale();
   const [lang, setLang] = useState<ContentLocale>(defaultLocale);
 
   useEffect(() => {
@@ -66,7 +68,7 @@ export default function PricingPackageDetailModal({
               id="pricing-pkg-detail-title"
               className="text-base font-bold text-onyx-text truncate"
             >
-              تفاصيل الباقة
+              {pick("تفاصيل الباقة", "Package Details")}
             </h2>
             {item.featured && (
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-400/95 text-slate-950 shrink-0">
@@ -87,7 +89,7 @@ export default function PricingPackageDetailModal({
                     : "text-onyx-muted hover:text-onyx-text"
                 }`}
               >
-                العربية
+                {pick("عربي", "Arabic")}
               </button>
               <button
                 type="button"
@@ -98,14 +100,14 @@ export default function PricingPackageDetailModal({
                     : "text-onyx-muted hover:text-onyx-text"
                 }`}
               >
-                English
+                {pick("إنجليزي", "English")}
               </button>
             </div>
 
             <button
               type="button"
               onClick={onClose}
-              aria-label="إغلاق"
+              aria-label={pick("إغلاق", "Close")}
               className="w-8 h-8 rounded-lg border border-onyx-border bg-onyx-bg flex items-center justify-center text-onyx-muted hover:text-onyx-text cursor-pointer"
             >
               <X className="w-4 h-4" />
@@ -200,7 +202,7 @@ export default function PricingPackageDetailModal({
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-rose-500/35 bg-rose-500/10 text-rose-500 dark:text-rose-400 hover:bg-rose-500/20 transition-colors cursor-pointer"
           >
             <Trash2 className="w-3.5 h-3.5" />
-            <span>حذف</span>
+            <span>{pick("حذف", "Delete")}</span>
           </button>
 
           <div className="flex items-center gap-2">
@@ -209,7 +211,7 @@ export default function PricingPackageDetailModal({
               onClick={onClose}
               className="px-4 py-2 rounded-xl text-xs font-semibold border border-onyx-border bg-onyx-phone text-onyx-text hover:bg-onyx-elevated transition-colors cursor-pointer"
             >
-              إغلاق
+              {pick("إغلاق", "Close")}
             </button>
             <button
               type="button"
@@ -220,7 +222,7 @@ export default function PricingPackageDetailModal({
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-onyx-primary text-onyx-primary-text shadow-[0_6px_18px_var(--onyx-glow)] hover:opacity-95 transition-opacity cursor-pointer"
             >
               <Pencil className="w-3.5 h-3.5" />
-              <span>تعديل الباقة</span>
+              <span>{pick("تعديل الباقة", "Edit Package")}</span>
             </button>
           </div>
         </div>

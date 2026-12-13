@@ -6,8 +6,11 @@ import ReviewsManager from "@/components/reviews/ReviewsManager";
 export default function ReviewsPage() {
   return (
     <DashboardShell
-      searchPlaceholder="ابحث باسم العميل، السيارة، أو نص التقييم..."
-      primaryActionLabel="إضافة تقييم"
+      searchPlaceholder={{
+        ar: "ابحث باسم العميل، السيارة، أو نص التقييم...",
+        en: "Search by customer name, vehicle, or review text...",
+      }}
+      primaryActionLabel={{ ar: "إضافة تقييم", en: "Add Review" }}
     >
       {({ searchQuery, quickAddOpen, onCloseQuickAdd }) => (
         <ReviewsManager

@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { Pencil, ShieldCheck, Trash2, X } from "lucide-react";
 import type { TrustTickerItem } from "@/data/trust-ticker";
+import { useLocale } from "@/components/providers/LocaleProvider";
 import { TrustTickerIcon } from "./TrustTickerIcon";
 
 interface TrustTickerDetailModalProps {
@@ -18,6 +19,7 @@ export default function TrustTickerDetailModal({
   onEdit,
   onDelete,
 }: TrustTickerDetailModalProps) {
+  const { pick } = useLocale();
   useEffect(() => {
     if (!item) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -50,14 +52,14 @@ export default function TrustTickerDetailModal({
               id="trust-detail-title"
               className="text-base font-bold text-onyx-text"
             >
-              تفاصيل العنصر
+              {pick("تفاصيل العنصر", "Item Details")}
             </h2>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            aria-label="إغلاق"
+            aria-label={pick("إغلاق", "Close")}
             className="w-8 h-8 rounded-lg border border-onyx-border bg-onyx-bg flex items-center justify-center text-onyx-muted hover:text-onyx-text cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -71,7 +73,7 @@ export default function TrustTickerDetailModal({
             </span>
             <div className="min-w-0">
               <p className="text-[11px] font-semibold text-onyx-muted">
-                اسم الأيقونة (Icon Name)
+                {pick("اسم الأيقونة", "Icon Name")}
               </p>
               <p
                 dir="ltr"
@@ -83,19 +85,22 @@ export default function TrustTickerDetailModal({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="rounded-2xl border border-onyx-border bg-onyx-bg/60 p-3.5 space-y-1">
+            <div
+              dir="rtl"
+              className="rounded-2xl border border-onyx-border bg-onyx-bg/60 p-3.5 space-y-1 text-right"
+            >
               <p className="text-[11px] font-semibold text-onyx-muted">
-                العنوان (عربي)
+                {pick("العنوان (عربي)", "Title (Arabic)")}
               </p>
               <p className="text-sm font-bold text-onyx-text">{item.title.ar}</p>
             </div>
 
             <div
               dir="ltr"
-              className="rounded-2xl border border-onyx-border bg-onyx-bg/60 p-3.5 space-y-1"
+              className="rounded-2xl border border-onyx-border bg-onyx-bg/60 p-3.5 space-y-1 text-left"
             >
               <p className="text-[11px] font-semibold text-onyx-muted">
-                Title (English)
+                {pick("العنوان (إنجليزي)", "Title (English)")}
               </p>
               <p className="text-sm font-bold text-onyx-text">{item.title.en}</p>
             </div>
@@ -112,7 +117,7 @@ export default function TrustTickerDetailModal({
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-rose-500/35 bg-rose-500/10 text-rose-500 dark:text-rose-400 hover:bg-rose-500/20 transition-colors cursor-pointer"
           >
             <Trash2 className="w-3.5 h-3.5" />
-            <span>حذف</span>
+            <span>{pick("حذف", "Delete")}</span>
           </button>
 
           <div className="flex items-center gap-2">
@@ -121,7 +126,7 @@ export default function TrustTickerDetailModal({
               onClick={onClose}
               className="px-4 py-2 rounded-xl text-xs font-semibold border border-onyx-border bg-onyx-phone text-onyx-text hover:bg-onyx-elevated transition-colors cursor-pointer"
             >
-              إغلاق
+              {pick("إغلاق", "Close")}
             </button>
             <button
               type="button"
@@ -132,7 +137,7 @@ export default function TrustTickerDetailModal({
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-onyx-primary text-onyx-primary-text shadow-[0_6px_18px_var(--onyx-glow)] hover:opacity-95 transition-opacity cursor-pointer"
             >
               <Pencil className="w-3.5 h-3.5" />
-              <span>تعديل</span>
+              <span>{pick("تعديل", "Edit")}</span>
             </button>
           </div>
         </div>

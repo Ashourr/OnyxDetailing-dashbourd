@@ -17,6 +17,8 @@ import {
   Languages,
 } from "lucide-react";
 import { useDashboardContent } from "@/components/providers/DashboardContentProvider";
+import { useLocale } from "@/components/providers/LocaleProvider";
+import { localizeUpdatedAt } from "@/data/dashboard";
 import {
   STUDIO_IMAGE_PRESETS,
   type ContentLocale,
@@ -28,9 +30,18 @@ const fieldClass =
 
 export default function HomeContentManager() {
   const { homeHero, updateHomeHero, resetHomeHero } = useDashboardContent();
+  const { locale, isEn: isUiEn, pick } = useLocale();
 
   const [isEditing, setIsEditing] = useState(false);
-  const [activeLang, setActiveLang] = useState<ContentLocale>("ar");
+  const [langOverride, setLangOverride] = useState<{
+    base: ContentLocale;
+    lang: ContentLocale;
+  } | null>(null);
+  const activeLang: ContentLocale =
+    langOverride && langOverride.base === locale ? langOverride.lang : locale;
+  const setContentLang = (lang: ContentLocale) =>
+    setLangOverride({ base: locale, lang });
+
   const [title, setTitle] = useState<LocalizedText>({ ...homeHero.title });
   const [description, setDescription] = useState<LocalizedText>({
     ...homeHero.description,
@@ -70,7 +81,9 @@ export default function HomeContentManager() {
     const file = e.target.files?.[0];
     if (!file) return;
     if (!file.type.startsWith("image/")) {
-      showToast("يرجى اختيار ملف صورة صالح.");
+      showToast(
+        pick("يرجى اختيار ملف صورة صالح.", "Please select a valid image file."),
+      );
       return;
     }
 
@@ -97,14 +110,24 @@ export default function HomeContentManager() {
     const cleanImage = image.trim() || "/images/hero.webp";
 
     if (!cleanTitle.ar || !cleanDesc.ar) {
-      setActiveLang("ar");
-      setFormError("يرجى إدخال العنوان والوصف باللغة العربية.");
+      setContentLang("ar");
+      setFormError(
+        pick(
+          "يرجى إدخال العنوان والوصف باللغة العربية.",
+          "Please fill in both Arabic headline and description.",
+        ),
+      );
       return;
     }
 
     if (!cleanTitle.en || !cleanDesc.en) {
-      setActiveLang("en");
-      setFormError("يرجى إدخال العنوان والوصف باللغة الإنجليزية أيضاً.");
+      setContentLang("en");
+      setFormError(
+        pick(
+          "يرجى إدخال العنوان والوصف باللغة الإنجليزية أيضاً.",
+          "Please fill in both English headline and description.",
+        ),
+      );
       return;
     }
 
@@ -115,14 +138,24 @@ export default function HomeContentManager() {
     });
     setFormError(null);
     setIsEditing(false);
-    showToast("تم حفظ تعديلات الصفحة الرئيسية (عربي وإنجليزي) بنجاح.");
+    showToast(
+      pick(
+        "تم حفظ تعديلات الصفحة الرئيسية (عربي وإنجليزي) بنجاح.",
+        "Home Hero changes (AR & EN) saved successfully.",
+      ),
+    );
   };
 
   const handleReset = () => {
     resetHomeHero();
     setIsEditing(false);
     setFormError(null);
-    showToast("تمت استعادة البيانات الافتراضية للصفحة الرئيسية.");
+    showToast(
+      pick(
+        "تمت استعادة البيانات الافتراضية للصفحة الرئيسية.",
+        "Home Hero restored to default content.",
+      ),
+    );
   };
 
   const activeImage = isEditing ? image : homeHero.image;
@@ -138,7 +171,6 @@ export default function HomeContentManager() {
 
   return (
     <div className="flex flex-col gap-6 lg:gap-8">
-      {/* Toast Notification */}
       {toast && (
         <div
           role="status"
@@ -149,7 +181,7 @@ export default function HomeContentManager() {
         </div>
       )}
 
-      {/* ===== Header Banner ===== */}
+      {/* Header Banner */}
       <section className="relative overflow-hidden rounded-3xl border border-onyx-border bg-onyx-surface p-6 sm:p-7">
         <div
           aria-hidden="true"
@@ -168,14 +200,16 @@ export default function HomeContentManager() {
           <div className="space-y-2">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold border border-onyx-icon/30 bg-onyx-icon/10 text-onyx-icon">
               <span className="w-2 h-2 rounded-full bg-onyx-icon animate-pulse" />
-              محتوى الواجهة الأمامية · عربي &amp; English
+              {pick("محتوى الصفحة الرئيسية", "Frontend Hero Section")}
             </span>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-onyx-text">
-              إدارة الصفحة الرئيسية
+              {pick("إدارة الصفحة الرئيسية", "Home Hero Management")}
             </h1>
             <p className="text-sm text-onyx-muted max-w-2xl">
-              عرض وتعديل الصورة الرئيسية، والعنوان والوصف باللغتين العربية
-              والإنجليزية كما يظهران في الموقع.
+              {pick(
+                "عرض وتعديل الصورة الرئيسية، والعنوان والوصف باللغتين العربية والإنجليزية كما يظهران في الموقع.",
+                "View and edit the main hero image, headline, and description in Arabic and English.",
+              )}
             </p>
           </div>
 
@@ -188,7 +222,7 @@ export default function HomeContentManager() {
                   className="inline-flex items-center gap-2 h-11 px-4 rounded-xl text-xs sm:text-sm font-semibold border border-onyx-border bg-onyx-bg text-onyx-muted hover:text-onyx-text hover:border-onyx-icon/40 transition-all cursor-pointer"
                 >
                   <RotateCcw className="w-4 h-4" />
-                  <span>استعادة الافتراضي</span>
+                  <span>{pick("استعادة الافتراضي", "Reset Default")}</span>
                 </button>
                 <button
                   type="button"
@@ -196,7 +230,7 @@ export default function HomeContentManager() {
                   className="inline-flex items-center gap-2 h-11 px-5 rounded-xl text-xs sm:text-sm font-semibold bg-onyx-primary text-onyx-primary-text shadow-[0_8px_22px_var(--onyx-glow)] hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer"
                 >
                   <Pencil className="w-4 h-4" />
-                  <span>تعديل المحتوى</span>
+                  <span>{pick("تعديل المحتوى", "Edit Content")}</span>
                 </button>
               </>
             ) : (
@@ -206,20 +240,19 @@ export default function HomeContentManager() {
                 className="inline-flex items-center gap-2 h-11 px-4 rounded-xl text-xs sm:text-sm font-semibold border border-onyx-border bg-onyx-bg text-onyx-muted hover:text-onyx-text transition-all cursor-pointer"
               >
                 <X className="w-4 h-4" />
-                <span>إلغاء التعديل</span>
+                <span>{pick("إلغاء التعديل", "Cancel Editing")}</span>
               </button>
             )}
           </div>
         </div>
       </section>
 
-      {/* ===== Main Grid: Display / Live Preview + Edit Form ===== */}
+      {/* Main Grid */}
       <div
         className={`grid grid-cols-1 gap-6 ${
           isEditing ? "xl:grid-cols-12" : "lg:grid-cols-12"
         }`}
       >
-        {/* Preview / Current Display Card */}
         <section
           className={`onyx-card rounded-3xl overflow-hidden flex flex-col ${
             isEditing ? "xl:col-span-6" : "lg:col-span-12"
@@ -232,46 +265,50 @@ export default function HomeContentManager() {
               </span>
               <div>
                 <h2 className="text-base font-bold text-onyx-text">
-                  {isEditing ? "معاينة مباشرة للتعديلات" : "المحتوى المعروض حالياً"}
+                  {isEditing
+                    ? pick("معاينة مباشرة للتعديلات", "Live Preview")
+                    : pick("المحتوى المعروض حالياً", "Currently Published")}
                 </h2>
                 <p className="text-xs text-onyx-muted">
                   {activeLang === "ar"
-                    ? "عرض النسخة العربية"
-                    : "عرض النسخة الإنجليزية (English)"}
+                    ? pick("عرض النسخة العربية", "Previewing Arabic version")
+                    : pick(
+                        "عرض النسخة الإنجليزية",
+                        "Previewing English version",
+                      )}
                 </p>
               </div>
             </div>
 
             <div className="flex items-center gap-2.5">
-              {/* Language Switcher Pill */}
               <div className="inline-flex p-1 rounded-xl border border-onyx-border bg-onyx-bg">
                 <button
                   type="button"
-                  onClick={() => setActiveLang("ar")}
+                  onClick={() => setContentLang("ar")}
                   className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     activeLang === "ar"
                       ? "bg-onyx-primary text-onyx-primary-text shadow-sm"
                       : "text-onyx-muted hover:text-onyx-text"
                   }`}
                 >
-                  العربية
+                  {pick("عربي", "Arabic")}
                 </button>
                 <button
                   type="button"
-                  onClick={() => setActiveLang("en")}
+                  onClick={() => setContentLang("en")}
                   className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     activeLang === "en"
                       ? "bg-onyx-primary text-onyx-primary-text shadow-sm"
                       : "text-onyx-muted hover:text-onyx-text"
                   }`}
                 >
-                  English
+                  {pick("إنجليزي", "English")}
                 </button>
               </div>
 
               <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-onyx-border bg-onyx-bg text-onyx-muted">
                 <Clock className="w-3.5 h-3.5 text-onyx-icon" />
-                {homeHero.updatedAt}
+                {localizeUpdatedAt(homeHero.updatedAt, isUiEn)}
               </span>
             </div>
           </div>
@@ -281,14 +318,13 @@ export default function HomeContentManager() {
               isEditing ? "" : "lg:grid-cols-12"
             }`}
           >
-            {/* Image Showcase */}
             <div className={isEditing ? "" : "lg:col-span-6"}>
               <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden border border-onyx-border bg-onyx-elevated">
                 {!imageError && activeImage ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={activeImage}
-                    alt={activeTitle || "صورة الصفحة الرئيسية"}
+                    alt={activeTitle || "Hero"}
                     onError={() => setImageError(true)}
                     className="w-full h-full object-cover"
                   />
@@ -296,7 +332,10 @@ export default function HomeContentManager() {
                   <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-onyx-muted p-6 text-center">
                     <ImageIcon className="w-10 h-10 opacity-40" />
                     <p className="text-xs">
-                      تعذر تحميل الصورة، تأكد من الرابط أو ارفع صورة أخرى
+                      {pick(
+                        "تعذر تحميل الصورة، تأكد من الرابط أو ارفع صورة أخرى",
+                        "Failed to load image. Check the URL or upload another.",
+                      )}
                     </p>
                   </div>
                 )}
@@ -304,12 +343,11 @@ export default function HomeContentManager() {
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
                 <span className="absolute bottom-3 start-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-black/60 text-white backdrop-blur-md border border-white/15">
                   <ImageIcon className="w-3.5 h-3.5 text-cyan-300" />
-                  الصورة الرئيسية
+                  {pick("الصورة الرئيسية", "Hero Image")}
                 </span>
               </div>
             </div>
 
-            {/* Text Details Showcase */}
             <div
               dir={activeLang === "en" ? "ltr" : "rtl"}
               className={`flex flex-col gap-5 ${
@@ -339,14 +377,16 @@ export default function HomeContentManager() {
               </div>
 
               {!isEditing && (
-                <div dir="rtl" className="pt-1 flex flex-wrap items-center gap-3">
+                <div className="pt-1 flex flex-wrap items-center gap-3">
                   <button
                     type="button"
                     onClick={startEditing}
                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-onyx-primary text-onyx-primary-text shadow-[0_8px_22px_var(--onyx-glow)] hover:opacity-95 transition-all cursor-pointer"
                   >
                     <Pencil className="w-4 h-4" />
-                    <span>تعديل بيانات الصفحة الرئيسية</span>
+                    <span>
+                      {pick("تعديل بيانات الصفحة الرئيسية", "Edit Home Hero")}
+                    </span>
                   </button>
                 </div>
               )}
@@ -354,7 +394,6 @@ export default function HomeContentManager() {
           </div>
         </section>
 
-        {/* Edit Form Panel */}
         {isEditing && (
           <section className="xl:col-span-6 onyx-card rounded-3xl overflow-hidden flex flex-col">
             <div className="px-6 py-4 border-b border-onyx-border flex flex-wrap items-center justify-between gap-3">
@@ -364,19 +403,21 @@ export default function HomeContentManager() {
                 </span>
                 <div>
                   <h2 className="text-base font-bold text-onyx-text">
-                    تعديل بيانات الصفحة الرئيسية
+                    {pick("تعديل بيانات الصفحة الرئيسية", "Edit Home Hero")}
                   </h2>
                   <p className="text-xs text-onyx-muted">
-                    أدخل النصوص بالعربية والإنجليزية ثم اضغط حفظ
+                    {pick(
+                      "أدخل النصوص بالعربية والإنجليزية ثم اضغط حفظ",
+                      "Update text in Arabic & English, then save",
+                    )}
                   </p>
                 </div>
               </div>
 
-              {/* Language Editor Tabs */}
               <div className="inline-flex items-center gap-1 p-1 rounded-xl border border-onyx-border bg-onyx-bg">
                 <button
                   type="button"
-                  onClick={() => setActiveLang("ar")}
+                  onClick={() => setContentLang("ar")}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     activeLang === "ar"
                       ? "bg-onyx-primary text-onyx-primary-text shadow-sm"
@@ -388,11 +429,11 @@ export default function HomeContentManager() {
                       arComplete ? "bg-emerald-400" : "bg-amber-400"
                     }`}
                   />
-                  العربية (AR)
+                  {pick("عربي", "Arabic (AR)")}
                 </button>
                 <button
                   type="button"
-                  onClick={() => setActiveLang("en")}
+                  onClick={() => setContentLang("en")}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     activeLang === "en"
                       ? "bg-onyx-primary text-onyx-primary-text shadow-sm"
@@ -404,7 +445,7 @@ export default function HomeContentManager() {
                       enComplete ? "bg-emerald-400" : "bg-amber-400"
                     }`}
                   />
-                  English (EN)
+                  {pick("إنجليزي", "English (EN)")}
                 </button>
               </div>
             </div>
@@ -416,11 +457,13 @@ export default function HomeContentManager() {
                 </div>
               )}
 
-              {/* Image upload + URL + Presets (shared for both languages) */}
               <div className="flex flex-col gap-3">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-onyx-muted">
-                    صورة الصفحة الرئيسية (مشتركة للغتين)
+                    {pick(
+                      "صورة الصفحة الرئيسية (مشتركة للغتين)",
+                      "Hero Image (shared across languages)",
+                    )}
                   </span>
                   <button
                     type="button"
@@ -428,7 +471,7 @@ export default function HomeContentManager() {
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-onyx-icon/35 bg-onyx-icon/10 text-onyx-icon hover:bg-onyx-icon/20 transition-colors cursor-pointer"
                   >
                     <Upload className="w-3.5 h-3.5" />
-                    <span>رفع صورة من الجهاز</span>
+                    <span>{pick("رفع صورة من الجهاز", "Upload Image")}</span>
                   </button>
                   <input
                     ref={fileInputRef}
@@ -449,16 +492,19 @@ export default function HomeContentManager() {
                       setImage(e.target.value);
                       setImageError(false);
                     }}
-                    placeholder="/images/hero.webp أو رابط صورة مباشر"
+                    placeholder="/images/hero.webp"
                     className={`${fieldClass} ps-10 text-left`}
                   />
                 </div>
 
                 <div className="space-y-1.5">
                   <span className="text-[11px] font-medium text-onyx-muted">
-                    أو اختر من صور الاستوديو الجاهزة:
+                    {pick(
+                      "أو اختر من صور الاستوديو الجاهزة:",
+                      "Or pick from studio presets:",
+                    )}
                   </span>
-                  <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
+                  <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
                     {STUDIO_IMAGE_PRESETS.map((preset) => {
                       const selected = image === preset.src;
                       return (
@@ -489,27 +535,25 @@ export default function HomeContentManager() {
                 </div>
               </div>
 
-              {/* Active Language Fields Box */}
               <div className="rounded-2xl border border-onyx-border bg-onyx-bg/40 p-4 space-y-4">
                 <div className="flex items-center gap-2 text-xs font-bold text-onyx-icon">
                   <Languages className="w-4 h-4" />
                   <span>
                     {activeLang === "ar"
-                      ? "النصوص باللغة العربية"
+                      ? pick("النصوص باللغة العربية", "Arabic Content")
                       : "English Content"}
                   </span>
                 </div>
 
-                {/* Title Input */}
                 <label className="flex flex-col gap-1.5">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-semibold text-onyx-muted">
                       {activeLang === "ar"
-                        ? "العنوان (عربي)"
+                        ? pick("العنوان (عربي)", "Headline (Arabic)")
                         : "Headline (English)"}
                     </span>
                     <span className="text-onyx-muted/75 tabular-nums">
-                      {title[activeLang].length} حرف
+                      {title[activeLang].length} {pick("حرف", "chars")}
                     </span>
                   </div>
                   <input
@@ -530,16 +574,15 @@ export default function HomeContentManager() {
                   />
                 </label>
 
-                {/* Description Textarea */}
                 <label className="flex flex-col gap-1.5">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-semibold text-onyx-muted">
                       {activeLang === "ar"
-                        ? "الوصف (عربي)"
+                        ? pick("الوصف (عربي)", "Description (Arabic)")
                         : "Description (English)"}
                     </span>
                     <span className="text-onyx-muted/75 tabular-nums">
-                      {description[activeLang].length} حرف
+                      {description[activeLang].length} {pick("حرف", "chars")}
                     </span>
                   </div>
                   <textarea
@@ -561,21 +604,20 @@ export default function HomeContentManager() {
                 </label>
               </div>
 
-              {/* Action Buttons */}
               <div className="pt-4 border-t border-onyx-border flex flex-wrap items-center justify-end gap-2.5">
                 <button
                   type="button"
                   onClick={cancelEditing}
                   className="px-4 py-2.5 rounded-xl text-sm font-semibold border border-onyx-border bg-onyx-phone text-onyx-text hover:bg-onyx-elevated transition-colors cursor-pointer"
                 >
-                  إلغاء
+                  {pick("إلغاء", "Cancel")}
                 </button>
                 <button
                   type="submit"
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-onyx-primary text-onyx-primary-text shadow-[0_8px_22px_var(--onyx-glow)] hover:opacity-95 transition-opacity cursor-pointer"
                 >
                   <Save className="w-4 h-4" />
-                  <span>حفظ التعديلات</span>
+                  <span>{pick("حفظ التعديلات", "Save Changes")}</span>
                 </button>
               </div>
             </form>

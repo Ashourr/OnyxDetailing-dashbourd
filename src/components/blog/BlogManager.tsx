@@ -17,6 +17,7 @@ import {
   useDashboardContent,
   type BlogPostInput,
 } from "@/components/providers/DashboardContentProvider";
+import { useLocale } from "@/components/providers/LocaleProvider";
 import type { ContentLocale } from "@/data/types";
 import type { BlogPostItem } from "@/data/blog";
 import BlogFormModal from "./BlogFormModal";
@@ -36,7 +37,15 @@ export default function BlogManager({
   const { blogPosts, addBlogPost, updateBlogPost, deleteBlogPost } =
     useDashboardContent();
 
-  const [displayLang, setDisplayLang] = useState<ContentLocale>("ar");
+  const { locale, pick } = useLocale();
+  const [langOverride, setLangOverride] = useState<{
+    base: ContentLocale;
+    lang: ContentLocale;
+  } | null>(null);
+  const displayLang: ContentLocale =
+    langOverride && langOverride.base === locale ? langOverride.lang : locale;
+  const setOverrideLang = (lang: ContentLocale) =>
+    setLangOverride({ base: locale, lang });
   const [formOpen, setFormOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<BlogPostItem | null>(null);
   const [viewingItem, setViewingItem] = useState<BlogPostItem | null>(null);
@@ -78,20 +87,30 @@ export default function BlogManager({
   const handleSave = (input: BlogPostInput) => {
     if (activeEditingItem) {
       updateBlogPost(activeEditingItem.id, input);
-      showToast(`تم تعديل المقال "${input.title.ar}" بنجاح.`);
+      showToast(
+        pick(
+          `تم تعديل المقال "${input.title.ar}" بنجاح.`,
+          `Updated article "${input.title.en}" successfully.`,
+        ),
+      );
     } else {
       addBlogPost(input);
-      showToast(`تم نشر المقال "${input.title.ar}" بنجاح.`);
+      showToast(
+        pick(
+          `تم نشر المقال "${input.title.ar}" بنجاح.`,
+          `Published article "${input.title.en}" successfully.`,
+        ),
+      );
     }
     setEditingItem(null);
   };
 
   const confirmDelete = () => {
     if (!deletingItem) return;
-    const title = deletingItem.title.ar;
+    const title = deletingItem.title[locale];
     deleteBlogPost(deletingItem.id);
     setDeletingItem(null);
-    showToast(`تم حذف المقال "${title}".`);
+    showToast(pick(`تم حذف المقال "${title}".`, `Deleted article "${title}".`));
   };
 
   const isEn = displayLang === "en";
@@ -127,14 +146,19 @@ export default function BlogManager({
           <div className="space-y-2">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold border border-onyx-icon/30 bg-onyx-icon/10 text-onyx-icon">
               <FileText className="w-3.5 h-3.5" />
-              المدونة والمقالات · Blog ({blogPosts.length} مقالات)
+              {pick(
+                `المدونة والمقالات (${blogPosts.length} مقالات)`,
+                `Blog & Advice (${blogPosts.length} posts)`,
+              )}
             </span>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-onyx-text">
-              إدارة المقالات
+              {pick("إدارة المقالات", "Blog Management")}
             </h1>
             <p className="text-sm text-onyx-muted max-w-2xl">
-              انشر وعدّل مقالات ونصائح العناية بالسيارات باللغتين العربية
-              والإنجليزية مع الصور وتفاصيل المقال الكاملة.
+              {pick(
+                "انشر وعدّل مقالات ونصائح العناية بالسيارات باللغتين العربية والإنجليزية مع الصور وتفاصيل المقال الكاملة.",
+                "Publish and edit car care articles in Arabic & English with cover images and structured sections.",
+              )}
             </p>
           </div>
 
@@ -142,25 +166,25 @@ export default function BlogManager({
             <div className="inline-flex p-1 rounded-xl border border-onyx-border bg-onyx-bg">
               <button
                 type="button"
-                onClick={() => setDisplayLang("ar")}
+                onClick={() => setOverrideLang("ar")}
                 className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   displayLang === "ar"
                     ? "bg-onyx-primary text-onyx-primary-text shadow-sm"
                     : "text-onyx-muted hover:text-onyx-text"
                 }`}
               >
-                عرض بالعربي
+                {pick("عربي", "Arabic")}
               </button>
               <button
                 type="button"
-                onClick={() => setDisplayLang("en")}
+                onClick={() => setOverrideLang("en")}
                 className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   displayLang === "en"
                     ? "bg-onyx-primary text-onyx-primary-text shadow-sm"
                     : "text-onyx-muted hover:text-onyx-text"
                 }`}
               >
-                English
+                {pick("إنجليزي", "English")}
               </button>
             </div>
 
@@ -173,7 +197,7 @@ export default function BlogManager({
               className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl text-sm font-semibold bg-onyx-primary text-onyx-primary-text shadow-[0_8px_22px_var(--onyx-glow)] hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              <span>إضافة مقال جديد</span>
+              <span>{pick("إضافة مقال جديد", "Add New Post")}</span>
             </button>
           </div>
         </div>
@@ -182,11 +206,14 @@ export default function BlogManager({
       {/* Blog Cards Grid */}
       {filteredPosts.length === 0 ? (
         <section className="onyx-card rounded-3xl p-10 text-center text-sm text-onyx-muted">
-          لا توجد مقالات مطابقة للبحث الحالي.
+          {pick(
+            "لا توجد مقالات مطابقة للبحث الحالي.",
+            "No articles match your search.",
+          )}
         </section>
       ) : (
         <section
-          aria-label="قائمة المقالات"
+          aria-label={pick("قائمة المقالات", "Blog articles")}
           className="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6"
         >
           {filteredPosts.map((post) => (
@@ -237,7 +264,7 @@ export default function BlogManager({
                     className="flex-1 inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-xl text-xs font-semibold border border-onyx-border bg-onyx-bg text-onyx-text hover:border-onyx-icon/50 hover:text-onyx-icon transition-all cursor-pointer"
                   >
                     <Eye className="w-3.5 h-3.5" />
-                    <span>عرض</span>
+                    <span>{pick("عرض", "View")}</span>
                   </button>
 
                   <button
@@ -249,14 +276,17 @@ export default function BlogManager({
                     className="flex-1 inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-xl text-xs font-semibold border border-onyx-icon/35 bg-onyx-icon/10 text-onyx-icon hover:bg-onyx-icon/20 transition-all cursor-pointer"
                   >
                     <Pencil className="w-3.5 h-3.5" />
-                    <span>تعديل</span>
+                    <span>{pick("تعديل", "Edit")}</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setDeletingItem(post)}
-                    aria-label={`حذف المقال ${post.title.ar}`}
-                    title="حذف"
+                    aria-label={pick(
+                      `حذف المقال ${post.title.ar}`,
+                      `Delete article ${post.title.en}`,
+                    )}
+                    title={pick("حذف", "Delete")}
                     className="w-9 h-9 inline-flex items-center justify-center rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-500 dark:text-rose-400 hover:bg-rose-500/20 transition-all cursor-pointer shrink-0"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -310,14 +340,14 @@ export default function BlogManager({
                   id="delete-blog-title"
                   className="text-base font-bold text-onyx-text"
                 >
-                  تأكيد حذف المقال
+                  {pick("تأكيد حذف المقال", "Confirm Delete Post")}
                 </h2>
               </div>
 
               <button
                 type="button"
                 onClick={() => setDeletingItem(null)}
-                aria-label="إغلاق"
+                aria-label={pick("إغلاق", "Close")}
                 className="w-8 h-8 rounded-lg border border-onyx-border bg-onyx-bg flex items-center justify-center text-onyx-muted hover:text-onyx-text cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -326,11 +356,11 @@ export default function BlogManager({
 
             <div className="p-6 space-y-5">
               <p className="text-sm text-onyx-muted leading-relaxed">
-                هل أنت متأكد من حذف المقال{" "}
+                {pick("هل أنت متأكد من حذف المقال", "Are you sure you want to delete")}{" "}
                 <strong className="text-onyx-text">
-                  &quot;{deletingItem.title.ar}&quot;
+                  &quot;{deletingItem.title[locale]}&quot;
                 </strong>
-                ؟
+                ?
               </p>
 
               <div className="flex items-center justify-end gap-2.5">
@@ -339,7 +369,7 @@ export default function BlogManager({
                   onClick={() => setDeletingItem(null)}
                   className="px-4 py-2.5 rounded-xl text-sm font-semibold border border-onyx-border bg-onyx-phone text-onyx-text hover:bg-onyx-elevated transition-colors cursor-pointer"
                 >
-                  إلغاء
+                  {pick("إلغاء", "Cancel")}
                 </button>
                 <button
                   type="button"
@@ -347,7 +377,7 @@ export default function BlogManager({
                   className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-500 transition-colors cursor-pointer"
                 >
                   <Trash2 className="w-4 h-4" />
-                  <span>تأكيد الحذف</span>
+                  <span>{pick("تأكيد الحذف", "Confirm Delete")}</span>
                 </button>
               </div>
             </div>

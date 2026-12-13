@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { HelpCircle, Pencil, Trash2, X } from "lucide-react";
 import type { ContentLocale } from "@/data/types";
 import type { QuestionItem } from "@/data/questions";
+import { useLocale } from "@/components/providers/LocaleProvider";
 
 interface QuestionDetailModalProps {
   item: QuestionItem | null;
@@ -20,6 +21,7 @@ export default function QuestionDetailModal({
   onEdit,
   onDelete,
 }: QuestionDetailModalProps) {
+  const { pick } = useLocale();
   const [lang, setLang] = useState<ContentLocale>(defaultLocale);
 
   useEffect(() => {
@@ -56,7 +58,7 @@ export default function QuestionDetailModal({
               id="question-detail-title"
               className="text-base font-bold text-onyx-text"
             >
-              تفاصيل السؤال
+              {pick("تفاصيل السؤال", "Question Details")}
             </h2>
           </div>
 
@@ -71,7 +73,7 @@ export default function QuestionDetailModal({
                     : "text-onyx-muted hover:text-onyx-text"
                 }`}
               >
-                عربي
+                {pick("عربي", "AR")}
               </button>
               <button
                 type="button"
@@ -82,14 +84,14 @@ export default function QuestionDetailModal({
                     : "text-onyx-muted hover:text-onyx-text"
                 }`}
               >
-                EN
+                {pick("إنجليزي", "EN")}
               </button>
             </div>
 
             <button
               type="button"
               onClick={onClose}
-              aria-label="إغلاق"
+              aria-label={pick("إغلاق", "Close")}
               className="w-8 h-8 rounded-lg border border-onyx-border bg-onyx-bg flex items-center justify-center text-onyx-muted hover:text-onyx-text cursor-pointer"
             >
               <X className="w-4 h-4" />
@@ -127,7 +129,7 @@ export default function QuestionDetailModal({
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-rose-500/35 bg-rose-500/10 text-rose-500 dark:text-rose-400 hover:bg-rose-500/20 transition-colors cursor-pointer"
           >
             <Trash2 className="w-3.5 h-3.5" />
-            <span>حذف</span>
+            <span>{pick("حذف", "Delete")}</span>
           </button>
 
           <div className="flex items-center gap-2">
@@ -136,7 +138,7 @@ export default function QuestionDetailModal({
               onClick={onClose}
               className="px-4 py-2 rounded-xl text-xs font-semibold border border-onyx-border bg-onyx-phone text-onyx-text hover:bg-onyx-elevated transition-colors cursor-pointer"
             >
-              إغلاق
+              {pick("إغلاق", "Close")}
             </button>
             <button
               type="button"
@@ -147,7 +149,7 @@ export default function QuestionDetailModal({
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-onyx-primary text-onyx-primary-text shadow-[0_6px_18px_var(--onyx-glow)] hover:opacity-95 transition-opacity cursor-pointer"
             >
               <Pencil className="w-3.5 h-3.5" />
-              <span>تعديل</span>
+              <span>{pick("تعديل", "Edit")}</span>
             </button>
           </div>
         </div>

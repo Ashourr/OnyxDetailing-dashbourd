@@ -13,9 +13,11 @@ import {
   Moon,
   AlertCircle,
   Sparkles,
+  Languages,
 } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useTheme } from "@/components/providers/ThemeProvider";
+import { useLocale } from "@/components/providers/LocaleProvider";
 import { DEFAULT_ADMIN_ACCOUNT } from "@/data/auth";
 
 const fieldClass =
@@ -25,6 +27,7 @@ export default function LoginForm() {
   const router = useRouter();
   const { hydrated, isAuthenticated, login } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const { locale, toggleLocale, pick } = useLocale();
 
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
@@ -41,7 +44,12 @@ export default function LoginForm() {
     e.preventDefault();
     const res = login(identifier, password);
     if (!res.ok) {
-      setError(res.error ?? "تعذر تسجيل الدخول.");
+      setError(
+        pick(
+          res.error ?? "تعذر تسجيل الدخول.",
+          "Invalid credentials. Please check your name/email and password.",
+        ),
+      );
       return;
     }
     setError(null);
@@ -70,21 +78,35 @@ export default function LoginForm() {
         }}
       />
 
-      {/* Top Corner Theme Switcher */}
-      <button
-        type="button"
-        onClick={toggleTheme}
-        aria-label={
-          theme === "light" ? "التبديل للوضع الليلي" : "التبديل للوضع النهاري"
-        }
-        className="fixed top-5 end-5 z-20 w-10 h-10 flex items-center justify-center rounded-xl border border-onyx-border bg-onyx-surface text-onyx-muted hover:text-onyx-icon hover:border-onyx-icon/50 transition-all cursor-pointer"
-      >
-        {theme === "light" ? (
-          <Moon className="w-4 h-4" />
-        ) : (
-          <Sun className="w-4 h-4" />
-        )}
-      </button>
+      {/* Top Corner Controls: Language + Theme */}
+      <div className="fixed top-5 end-5 z-20 flex items-center gap-2">
+        <button
+          type="button"
+          onClick={toggleLocale}
+          aria-label={pick("تبديل اللغة", "Switch language")}
+          className="inline-flex items-center gap-1.5 h-10 px-3 rounded-xl border border-onyx-border bg-onyx-surface text-xs font-bold text-onyx-text hover:text-onyx-icon hover:border-onyx-icon/50 transition-all cursor-pointer"
+        >
+          <Languages className="w-4 h-4 text-onyx-icon" />
+          <span>{locale === "ar" ? "EN" : "عربي"}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={
+            theme === "light"
+              ? pick("التبديل للوضع الليلي", "Switch to dark mode")
+              : pick("التبديل للوضع النهاري", "Switch to light mode")
+          }
+          className="w-10 h-10 flex items-center justify-center rounded-xl border border-onyx-border bg-onyx-surface text-onyx-muted hover:text-onyx-icon hover:border-onyx-icon/50 transition-all cursor-pointer"
+        >
+          {theme === "light" ? (
+            <Moon className="w-4 h-4" />
+          ) : (
+            <Sun className="w-4 h-4" />
+          )}
+        </button>
+      </div>
 
       {/* Login Card */}
       <section className="relative z-10 onyx-card w-full max-w-md rounded-3xl p-6 sm:p-8 flex flex-col gap-6">
@@ -106,10 +128,13 @@ export default function LoginForm() {
               Onyx Admin Panel
             </p>
             <h1 className="text-2xl font-extrabold tracking-tight text-onyx-text">
-              تسجيل الدخول للوحة التحكم
+              {pick("تسجيل الدخول للوحة التحكم", "Sign in to Admin Dashboard")}
             </h1>
             <p className="text-xs sm:text-sm text-onyx-muted">
-              أدخل الاسم أو البريد الإلكتروني وكلمة المرور للمتابعة
+              {pick(
+                "أدخل الاسم أو البريد الإلكتروني وكلمة المرور للمتابعة",
+                "Enter your name or email and password to continue",
+              )}
             </p>
           </div>
         </div>
@@ -129,7 +154,7 @@ export default function LoginForm() {
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <label className="flex flex-col gap-1.5">
             <span className="text-xs font-semibold text-onyx-muted">
-              الاسم أو البريد الإلكتروني
+              {pick("الاسم أو البريد الإلكتروني", "Name or Email")}
             </span>
             <div className="relative">
               <User className="w-4 h-4 text-onyx-muted pointer-events-none absolute top-1/2 -translate-y-1/2 start-3.5" />
@@ -142,7 +167,10 @@ export default function LoginForm() {
                   setIdentifier(e.target.value);
                   setError(null);
                 }}
-                placeholder="مدير أونيكس أو admin@onyxdetailing.com"
+                placeholder={pick(
+                  "مدير أونيكس أو admin@onyxdetailing.com",
+                  "Name or admin@onyxdetailing.com",
+                )}
                 className={fieldClass}
               />
             </div>
@@ -150,7 +178,7 @@ export default function LoginForm() {
 
           <label className="flex flex-col gap-1.5">
             <span className="text-xs font-semibold text-onyx-muted">
-              كلمة المرور
+              {pick("كلمة المرور", "Password")}
             </span>
             <div className="relative">
               <Lock className="w-4 h-4 text-onyx-muted pointer-events-none absolute top-1/2 -translate-y-1/2 start-3.5" />
@@ -170,7 +198,9 @@ export default function LoginForm() {
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={
-                  showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"
+                  showPassword
+                    ? pick("إخفاء كلمة المرور", "Hide password")
+                    : pick("إظهار كلمة المرور", "Show password")
                 }
                 className="absolute top-1/2 -translate-y-1/2 end-3 text-onyx-muted hover:text-onyx-text transition-colors cursor-pointer"
               >
@@ -188,7 +218,7 @@ export default function LoginForm() {
             className="mt-1 inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl text-sm font-bold bg-onyx-primary text-onyx-primary-text shadow-[0_10px_26px_var(--onyx-glow)] hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer"
           >
             <LogIn className="w-4 h-4" />
-            <span>تسجيل الدخول</span>
+            <span>{pick("تسجيل الدخول", "Sign In")}</span>
           </button>
         </form>
 
@@ -197,29 +227,29 @@ export default function LoginForm() {
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-onyx-icon">
               <Sparkles className="w-3.5 h-3.5" />
-              البيانات الافتراضية للتجربة
+              {pick("البيانات الافتراضية للتجربة", "Default Demo Credentials")}
             </span>
             <button
               type="button"
               onClick={fillDemo}
               className="text-[11px] font-bold text-onyx-icon hover:underline cursor-pointer"
             >
-              تعبئة تلقائية
+              {pick("تعبئة تلقائية", "Auto-fill")}
             </button>
           </div>
           <div className="text-[11px] text-onyx-muted space-y-0.5 leading-relaxed">
             <p>
-              الاسم:{" "}
+              {pick("الاسم:", "Name:")}{" "}
               <span className="font-semibold text-onyx-text">
                 {DEFAULT_ADMIN_ACCOUNT.name}
               </span>{" "}
-              أو الإيميل:{" "}
+              {pick("أو الإيميل:", "or Email:")}{" "}
               <span dir="ltr" className="font-mono font-semibold text-onyx-text">
                 {DEFAULT_ADMIN_ACCOUNT.email}
               </span>
             </p>
             <p>
-              كلمة المرور:{" "}
+              {pick("كلمة المرور:", "Password:")}{" "}
               <span dir="ltr" className="font-mono font-semibold text-onyx-text">
                 {DEFAULT_ADMIN_ACCOUNT.password}
               </span>

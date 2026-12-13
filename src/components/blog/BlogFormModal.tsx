@@ -25,6 +25,7 @@ import {
   type BlogPostItem,
 } from "@/data/blog";
 import type { BlogPostInput } from "@/components/providers/DashboardContentProvider";
+import { useLocale } from "@/components/providers/LocaleProvider";
 
 interface BlogFormModalProps {
   initialItem: BlogPostItem | null;
@@ -41,8 +42,8 @@ export default function BlogFormModal({
   onSave,
 }: BlogFormModalProps) {
   const isEdit = Boolean(initialItem);
-
-  const [activeLang, setActiveLang] = useState<ContentLocale>("ar");
+  const { locale, pick } = useLocale();
+  const [activeLang, setActiveLang] = useState<ContentLocale>(locale);
 
   const [image, setImage] = useState(
     initialItem?.image ?? "/images/detail-schedule.webp",
@@ -142,7 +143,12 @@ export default function BlogFormModal({
 
     const parsedMinutes = Number(readMinutes);
     if (!Number.isFinite(parsedMinutes) || parsedMinutes < 1) {
-      setFormError("يرجى إدخال مدة قراءة صحيحة (دقيقة واحدة على الأقل).");
+      setFormError(
+        pick(
+          "يرجى إدخال مدة قراءة صحيحة (دقيقة واحدة على الأقل).",
+          "Please enter a valid read time (at least 1 minute).",
+        ),
+      );
       return;
     }
 
@@ -165,14 +171,22 @@ export default function BlogFormModal({
 
     if (!cleanTitle.ar || !cleanDesc.ar || cleanContent.ar.length === 0) {
       setActiveLang("ar");
-      setFormError("يرجى إكمال العنوان والوصف ومحتوى المقال باللغة العربية.");
+      setFormError(
+        pick(
+          "يرجى إكمال العنوان والوصف ومحتوى المقال باللغة العربية.",
+          "Please complete title, summary, and content in Arabic.",
+        ),
+      );
       return;
     }
 
     if (!cleanTitle.en || !cleanDesc.en || cleanContent.en.length === 0) {
       setActiveLang("en");
       setFormError(
-        "يرجى إكمال العنوان والوصف ومحتوى المقال باللغة الإنجليزية أيضاً.",
+        pick(
+          "يرجى إكمال العنوان والوصف ومحتوى المقال باللغة الإنجليزية أيضاً.",
+          "Please complete title, summary, and content in English as well.",
+        ),
       );
       return;
     }
@@ -213,7 +227,9 @@ export default function BlogFormModal({
               id="blog-form-title"
               className="text-base font-bold text-onyx-text"
             >
-              {isEdit ? "تعديل المقال" : "إضافة مقال جديد"}
+              {isEdit
+                ? pick("تعديل المقال", "Edit Article")
+                : pick("إضافة مقال جديد", "Add New Article")}
             </h2>
           </div>
 
@@ -233,7 +249,7 @@ export default function BlogFormModal({
                     arComplete ? "bg-emerald-400" : "bg-amber-400"
                   }`}
                 />
-                العربية (AR)
+                {pick("عربي", "Arabic (AR)")}
               </button>
               <button
                 type="button"
@@ -249,14 +265,14 @@ export default function BlogFormModal({
                     enComplete ? "bg-emerald-400" : "bg-amber-400"
                   }`}
                 />
-                English (EN)
+                {pick("إنجليزي", "English (EN)")}
               </button>
             </div>
 
             <button
               type="button"
               onClick={onClose}
-              aria-label="إغلاق"
+              aria-label={pick("إغلاق", "Close")}
               className="w-8 h-8 rounded-lg border border-onyx-border bg-onyx-bg flex items-center justify-center text-onyx-muted hover:text-onyx-text cursor-pointer"
             >
               <X className="w-4 h-4" />
@@ -283,7 +299,7 @@ export default function BlogFormModal({
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={image}
-                        alt="معاينة صورة المقال"
+                        alt={pick("معاينة صورة المقال", "Article image preview")}
                         onError={() => setImageError(true)}
                         className="w-full h-full object-cover"
                       />
@@ -297,7 +313,7 @@ export default function BlogFormModal({
                   <div className="flex-1 min-w-0 space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-semibold text-onyx-muted">
-                        صورة المقال
+                        {pick("صورة المقال", "Cover Image")}
                       </span>
                       <button
                         type="button"
@@ -305,7 +321,7 @@ export default function BlogFormModal({
                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-onyx-icon/35 bg-onyx-icon/10 text-onyx-icon hover:bg-onyx-icon/20 transition-colors cursor-pointer"
                       >
                         <Upload className="w-3 h-3" />
-                        <span>رفع صورة</span>
+                        <span>{pick("رفع صورة", "Upload")}</span>
                       </button>
                       <input
                         ref={fileInputRef}
@@ -367,7 +383,7 @@ export default function BlogFormModal({
               <div className="grid grid-cols-2 gap-3">
                 <label className="flex flex-col gap-1">
                   <span className="text-xs font-semibold text-onyx-muted">
-                    تاريخ النشر
+                    {pick("تاريخ النشر", "Publish Date")}
                   </span>
                   <input
                     type="date"
@@ -380,7 +396,7 @@ export default function BlogFormModal({
 
                 <label className="flex flex-col gap-1">
                   <span className="text-xs font-semibold text-onyx-muted">
-                    مدة القراءة (دقائق)
+                    {pick("مدة القراءة (دقائق)", "Read Time (min)")}
                   </span>
                   <input
                     type="number"
@@ -454,7 +470,7 @@ export default function BlogFormModal({
                     className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-onyx-icon/35 bg-onyx-icon/10 text-onyx-icon hover:bg-onyx-icon/20 transition-colors cursor-pointer"
                   >
                     <Heading2 className="w-3 h-3" />
-                    <span>+ عنوان</span>
+                    <span>{pick("+ عنوان", "+ Heading")}</span>
                   </button>
                   <button
                     type="button"
@@ -462,7 +478,7 @@ export default function BlogFormModal({
                     className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-onyx-border bg-onyx-bg text-onyx-text hover:border-onyx-icon/45 transition-colors cursor-pointer"
                   >
                     <Plus className="w-3 h-3" />
-                    <span>+ فقرة</span>
+                    <span>{pick("+ فقرة", "+ Paragraph")}</span>
                   </button>
                 </div>
               </div>
@@ -470,7 +486,10 @@ export default function BlogFormModal({
               <div className="flex flex-col gap-2 max-h-[300px] overflow-y-auto pe-1">
                 {currentBlocks.length === 0 ? (
                   <div className="rounded-xl border border-dashed border-onyx-border py-8 text-center text-xs text-onyx-muted">
-                    أضف عنواناً أو فقرة لبدء كتابة محتوى المقال
+                    {pick(
+                      "أضف عنواناً أو فقرة لبدء كتابة محتوى المقال",
+                      "Add a heading or paragraph to start writing the article",
+                    )}
                   </div>
                 ) : (
                   currentBlocks.map((block, idx) => (
@@ -496,7 +515,7 @@ export default function BlogFormModal({
                         <button
                           type="button"
                           onClick={() => handleRemoveBlock(idx)}
-                          aria-label="حذف القسم"
+                          aria-label={pick("حذف القسم", "Remove block")}
                           className="w-6 h-6 rounded-lg flex items-center justify-center text-onyx-muted hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
                         >
                           <Trash2 className="w-3 h-3" />
@@ -539,7 +558,7 @@ export default function BlogFormModal({
         {/* Sticky Footer */}
         <div className="px-6 py-3.5 border-t border-onyx-border flex flex-wrap items-center justify-between gap-2.5 shrink-0 bg-onyx-surface">
           <p className="text-[11px] text-onyx-muted">
-            اكتمال اللغتين:{" "}
+            {pick("اكتمال اللغتين:", "Bilingual status:")}{" "}
             <span
               className={
                 arComplete
@@ -547,7 +566,7 @@ export default function BlogFormModal({
                   : "text-amber-400 font-bold"
               }
             >
-              العربية
+              {pick("العربية", "Arabic")}
             </span>{" "}
             ·{" "}
             <span
@@ -557,7 +576,7 @@ export default function BlogFormModal({
                   : "text-amber-400 font-bold"
               }
             >
-              English
+              {pick("الإنجليزية", "English")}
             </span>
           </p>
 
@@ -567,13 +586,15 @@ export default function BlogFormModal({
               onClick={onClose}
               className="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-onyx-border bg-onyx-phone text-onyx-text hover:bg-onyx-elevated transition-colors cursor-pointer"
             >
-              إلغاء
+              {pick("إلغاء", "Cancel")}
             </button>
             <button
               type="submit"
               className="px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-onyx-primary text-onyx-primary-text shadow-[0_6px_18px_var(--onyx-glow)] hover:opacity-95 transition-opacity cursor-pointer"
             >
-              {isEdit ? "حفظ التعديلات" : "نشر المقال"}
+              {isEdit
+                ? pick("حفظ التعديلات", "Save Changes")
+                : pick("نشر المقال", "Publish Article")}
             </button>
           </div>
         </div>

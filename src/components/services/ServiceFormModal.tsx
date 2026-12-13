@@ -27,6 +27,7 @@ import {
 } from "@/data/types";
 import type { ServiceItem } from "@/data/services";
 import type { ServiceInput } from "@/components/providers/DashboardContentProvider";
+import { useLocale } from "@/components/providers/LocaleProvider";
 
 interface ServiceFormModalProps {
   initialService: ServiceItem | null;
@@ -43,8 +44,8 @@ export default function ServiceFormModal({
   onSave,
 }: ServiceFormModalProps) {
   const isEdit = Boolean(initialService);
-
-  const [activeLang, setActiveLang] = useState<ContentLocale>("ar");
+  const { locale, pick } = useLocale();
+  const [activeLang, setActiveLang] = useState<ContentLocale>(locale);
 
   const [title, setTitle] = useState<LocalizedText>(
     initialService ? { ...initialService.title } : { ar: "", en: "" },
@@ -177,7 +178,12 @@ export default function ServiceFormModal({
     const parsedPrice = Number(priceFrom);
 
     if (!Number.isFinite(parsedPrice) || parsedPrice <= 0) {
-      setFormError("يرجى إدخال سعر صحيح أكبر من صفر.");
+      setFormError(
+        pick(
+          "يرجى إدخال سعر صحيح أكبر من صفر.",
+          "Please enter a valid price greater than zero.",
+        ),
+      );
       return;
     }
 
@@ -189,7 +195,10 @@ export default function ServiceFormModal({
     ) {
       setActiveLang("ar");
       setFormError(
-        "يرجى إكمال جميع الحقول باللغة العربية (العنوان، الوصف، الوقت، وبند واحد على الأقل).",
+        pick(
+          "يرجى إكمال جميع الحقول باللغة العربية (العنوان، الوصف، الوقت، وبند واحد على الأقل).",
+          "Please complete all Arabic fields (title, description, duration, and at least one included item).",
+        ),
       );
       return;
     }
@@ -202,7 +211,10 @@ export default function ServiceFormModal({
     ) {
       setActiveLang("en");
       setFormError(
-        "يرجى إكمال جميع الحقول باللغة الإنجليزية أيضاً (Title, Description, Duration, What is included).",
+        pick(
+          "يرجى إكمال جميع الحقول باللغة الإنجليزية أيضاً (Title, Description, Duration, What is included).",
+          "Please complete all English fields as well (Title, Description, Duration, What is included).",
+        ),
       );
       return;
     }
@@ -244,7 +256,9 @@ export default function ServiceFormModal({
               id="service-form-modal-title"
               className="text-base font-bold text-onyx-text"
             >
-              {isEdit ? "تعديل الخدمة" : "إضافة خدمة جديدة"}
+              {isEdit
+                ? pick("تعديل الخدمة", "Edit Service")
+                : pick("إضافة خدمة جديدة", "Add New Service")}
             </h2>
           </div>
 
@@ -265,7 +279,7 @@ export default function ServiceFormModal({
                     arComplete ? "bg-emerald-400" : "bg-amber-400"
                   }`}
                 />
-                العربية (AR)
+                {pick("عربي", "Arabic (AR)")}
               </button>
               <button
                 type="button"
@@ -281,14 +295,14 @@ export default function ServiceFormModal({
                     enComplete ? "bg-emerald-400" : "bg-amber-400"
                   }`}
                 />
-                English (EN)
+                {pick("إنجليزي", "English (EN)")}
               </button>
             </div>
 
             <button
               type="button"
               onClick={onClose}
-              aria-label="إغلاق"
+              aria-label={pick("إغلاق", "Close")}
               className="w-8 h-8 rounded-lg border border-onyx-border bg-onyx-bg flex items-center justify-center text-onyx-muted hover:text-onyx-text cursor-pointer"
             >
               <X className="w-4 h-4" />
@@ -330,7 +344,7 @@ export default function ServiceFormModal({
               <div className="grid grid-cols-2 gap-3">
                 <label className="flex flex-col gap-1">
                   <span className="text-xs font-semibold text-onyx-muted">
-                    السعر يبدأ من ($)
+                    {pick("السعر يبدأ من ($)", "Starting Price ($)")}
                   </span>
                   <input
                     type="number"
@@ -341,7 +355,7 @@ export default function ServiceFormModal({
                       setPriceFrom(e.target.value);
                       setFormError(null);
                     }}
-                    placeholder="مثال: 89"
+                    placeholder={pick("مثال: 89", "e.g. 89")}
                     className={fieldClass}
                   />
                 </label>
@@ -395,7 +409,12 @@ export default function ServiceFormModal({
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={image}
-                        alt={title.ar || title.en || "معاينة صورة الخدمة"}
+                        alt={
+                          title[locale] ||
+                          title.ar ||
+                          title.en ||
+                          pick("معاينة صورة الخدمة", "Service preview")
+                        }
                         onError={() => setImageError(true)}
                         className="w-full h-full object-cover"
                       />
@@ -409,7 +428,7 @@ export default function ServiceFormModal({
                   <div className="flex-1 min-w-0 space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-semibold text-onyx-muted">
-                        صورة الخدمة
+                        {pick("صورة الخدمة", "Service Image")}
                       </span>
                       <button
                         type="button"
@@ -417,7 +436,7 @@ export default function ServiceFormModal({
                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-onyx-icon/35 bg-onyx-icon/10 text-onyx-icon hover:bg-onyx-icon/20 transition-colors cursor-pointer"
                       >
                         <Upload className="w-3 h-3" />
-                        <span>رفع صورة</span>
+                        <span>{pick("رفع صورة", "Upload")}</span>
                       </button>
                       <input
                         ref={fileInputRef}
@@ -511,7 +530,7 @@ export default function ServiceFormModal({
                     className="inline-flex items-center gap-1 h-[38px] px-3.5 rounded-xl text-xs font-semibold border border-onyx-icon/40 bg-onyx-icon/15 text-onyx-icon hover:bg-onyx-icon/25 transition-colors cursor-pointer shrink-0"
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    <span>إضافة</span>
+                    <span>{pick("إضافة", "Add")}</span>
                   </button>
                 </div>
 
@@ -538,13 +557,13 @@ export default function ServiceFormModal({
                           onChange={(e) =>
                             handleUpdateInclude(idx, e.target.value)
                           }
-                          aria-label={`البند رقم ${idx + 1}`}
+                          aria-label={pick(`البند رقم ${idx + 1}`, `Item ${idx + 1}`)}
                           className="flex-1 bg-transparent text-xs sm:text-sm text-onyx-text outline-none min-w-0"
                         />
                         <button
                           type="button"
                           onClick={() => handleRemoveInclude(idx)}
-                          aria-label="حذف البند"
+                          aria-label={pick("حذف البند", "Remove item")}
                           className="w-6 h-6 rounded-lg flex items-center justify-center text-onyx-muted hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer shrink-0"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -567,10 +586,16 @@ export default function ServiceFormModal({
                   />
                   <div>
                     <p className="text-xs font-bold text-onyx-text">
-                      تمييز كـ &quot;الأكثر طلباً&quot;
+                      {pick(
+                        'تمييز كـ "الأكثر طلباً"',
+                        'Highlight as "Most Popular"',
+                      )}
                     </p>
                     <p className="text-[11px] text-onyx-muted">
-                      تظهر بشارة مميزة على بطاقة الخدمة
+                      {pick(
+                        "تظهر بشارة مميزة على بطاقة الخدمة",
+                        "Shows a featured badge on the service card",
+                      )}
                     </p>
                   </div>
                 </div>
@@ -588,13 +613,13 @@ export default function ServiceFormModal({
         {/* Sticky Compact Footer */}
         <div className="px-6 py-3.5 border-t border-onyx-border flex flex-wrap items-center justify-between gap-2.5 shrink-0 bg-onyx-surface">
           <p className="text-[11px] text-onyx-muted">
-            تأكد من إدخال الحقول باللغتين{" "}
+            {pick("تأكد من إدخال الحقول باللغتين", "Make sure both languages are filled:")}{" "}
             <span className={arComplete ? "text-emerald-400 font-bold" : "text-amber-400 font-bold"}>
-              العربية
+              {pick("العربية", "Arabic")}
             </span>{" "}
-            و{" "}
+            &amp;{" "}
             <span className={enComplete ? "text-emerald-400 font-bold" : "text-amber-400 font-bold"}>
-              English
+              {pick("الإنجليزية", "English")}
             </span>
           </p>
 
@@ -604,13 +629,15 @@ export default function ServiceFormModal({
               onClick={onClose}
               className="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-onyx-border bg-onyx-phone text-onyx-text hover:bg-onyx-elevated transition-colors cursor-pointer"
             >
-              إلغاء
+              {pick("إلغاء", "Cancel")}
             </button>
             <button
               type="submit"
               className="px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-onyx-primary text-onyx-primary-text shadow-[0_6px_18px_var(--onyx-glow)] hover:opacity-95 transition-opacity cursor-pointer"
             >
-              {isEdit ? "حفظ التعديلات" : "إضافة الخدمة"}
+              {isEdit
+                ? pick("حفظ التعديلات", "Save Changes")
+                : pick("إضافة الخدمة", "Add Service")}
             </button>
           </div>
         </div>

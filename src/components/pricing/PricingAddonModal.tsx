@@ -4,6 +4,7 @@ import { useState, useEffect, type FormEvent } from "react";
 import { PlusCircle, X } from "lucide-react";
 import type { PricingAddonItem } from "@/data/pricing";
 import type { PricingAddonInput } from "@/components/providers/DashboardContentProvider";
+import { useLocale } from "@/components/providers/LocaleProvider";
 
 interface PricingAddonModalProps {
   initialItem: PricingAddonItem | null;
@@ -20,6 +21,7 @@ export default function PricingAddonModal({
   onSave,
 }: PricingAddonModalProps) {
   const isEdit = Boolean(initialItem);
+  const { pick } = useLocale();
 
   const [labelAr, setLabelAr] = useState(initialItem?.label.ar ?? "");
   const [labelEn, setLabelEn] = useState(initialItem?.label.en ?? "");
@@ -43,12 +45,22 @@ export default function PricingAddonModal({
     const parsedPrice = Number(price);
 
     if (!cleanAr || !cleanEn) {
-      setFormError("يرجى إدخال اسم الإضافة باللغتين العربية والإنجليزية.");
+      setFormError(
+        pick(
+          "يرجى إدخال اسم الإضافة باللغتين العربية والإنجليزية.",
+          "Please enter the add-on name in both Arabic and English.",
+        ),
+      );
       return;
     }
 
     if (!Number.isFinite(parsedPrice) || parsedPrice <= 0) {
-      setFormError("يرجى إدخال سعر صحيح أكبر من صفر.");
+      setFormError(
+        pick(
+          "يرجى إدخال سعر صحيح أكبر من صفر.",
+          "Please enter a valid price greater than zero.",
+        ),
+      );
       return;
     }
 
@@ -81,14 +93,16 @@ export default function PricingAddonModal({
               id="pricing-addon-form-title"
               className="text-base font-bold text-onyx-text"
             >
-              {isEdit ? "تعديل خدمة إضافية" : "إضافة خدمة إضافية جديدة"}
+              {isEdit
+                ? pick("تعديل خدمة إضافية", "Edit Add-on")
+                : pick("إضافة خدمة إضافية جديدة", "Add New Add-on")}
             </h2>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            aria-label="إغلاق"
+            aria-label={pick("إغلاق", "Close")}
             className="w-8 h-8 rounded-lg border border-onyx-border bg-onyx-bg flex items-center justify-center text-onyx-muted hover:text-onyx-text cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -105,7 +119,7 @@ export default function PricingAddonModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <label className="flex flex-col gap-1.5">
               <span className="text-xs font-semibold text-onyx-muted">
-                اسم الإضافة (عربي)
+                {pick("اسم الإضافة (عربي)", "Add-on Name (Arabic)")}
               </span>
               <input
                 type="text"
@@ -115,14 +129,14 @@ export default function PricingAddonModal({
                   setLabelAr(e.target.value);
                   setFormError(null);
                 }}
-                placeholder="مثال: إزالة وبر الحيوانات"
+                placeholder={pick("مثال: إزالة وبر الحيوانات", "e.g. إزالة وبر الحيوانات")}
                 className={fieldClass}
               />
             </label>
 
             <label className="flex flex-col gap-1.5">
               <span className="text-xs font-semibold text-onyx-muted">
-                Add-on Name (English)
+                {pick("اسم الإضافة (إنجليزي)", "Add-on Name (English)")}
               </span>
               <input
                 type="text"
@@ -140,7 +154,7 @@ export default function PricingAddonModal({
 
           <label className="flex flex-col gap-1.5">
             <span className="text-xs font-semibold text-onyx-muted">
-              السعر ($)
+              {pick("السعر ($)", "Price ($)")}
             </span>
             <input
               type="number"
@@ -151,7 +165,7 @@ export default function PricingAddonModal({
                 setPrice(e.target.value);
                 setFormError(null);
               }}
-              placeholder="مثال: 39"
+              placeholder={pick("مثال: 39", "e.g. 39")}
               className={fieldClass}
             />
           </label>
@@ -163,13 +177,15 @@ export default function PricingAddonModal({
             onClick={onClose}
             className="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-onyx-border bg-onyx-phone text-onyx-text hover:bg-onyx-elevated transition-colors cursor-pointer"
           >
-            إلغاء
+            {pick("إلغاء", "Cancel")}
           </button>
           <button
             type="submit"
             className="px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-onyx-primary text-onyx-primary-text shadow-[0_6px_18px_var(--onyx-glow)] hover:opacity-95 transition-opacity cursor-pointer"
           >
-            {isEdit ? "حفظ التعديلات" : "إضافة"}
+            {isEdit
+              ? pick("حفظ التعديلات", "Save Changes")
+              : pick("إضافة", "Add")}
           </button>
         </div>
       </form>

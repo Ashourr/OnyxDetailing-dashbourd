@@ -19,6 +19,7 @@ import {
   useDashboardContent,
   type ServiceInput,
 } from "@/components/providers/DashboardContentProvider";
+import { useLocale } from "@/components/providers/LocaleProvider";
 import type { ContentLocale } from "@/data/types";
 import type { ServiceItem } from "@/data/services";
 import ServiceFormModal from "./ServiceFormModal";
@@ -38,7 +39,15 @@ export default function ServicesManager({
   const { services, addService, updateService, deleteService } =
     useDashboardContent();
 
-  const [displayLang, setDisplayLang] = useState<ContentLocale>("ar");
+  const { locale, pick } = useLocale();
+  const [langOverride, setLangOverride] = useState<{
+    base: ContentLocale;
+    lang: ContentLocale;
+  } | null>(null);
+  const displayLang: ContentLocale =
+    langOverride && langOverride.base === locale ? langOverride.lang : locale;
+  const setOverrideLang = (lang: ContentLocale) =>
+    setLangOverride({ base: locale, lang });
   const [formOpen, setFormOpen] = useState(false);
   const [editingService, setEditingService] = useState<ServiceItem | null>(
     null,
@@ -111,20 +120,35 @@ export default function ServicesManager({
   const handleSaveService = (input: ServiceInput) => {
     if (activeEditingService) {
       updateService(activeEditingService.id, input);
-      showToast(`تم تعديل خدمة "${input.title.ar}" بنجاح.`);
+      showToast(
+        pick(
+          `تم تعديل خدمة "${input.title.ar}" بنجاح.`,
+          `Updated service "${input.title.en}" successfully.`,
+        ),
+      );
     } else {
       addService(input);
-      showToast(`تمت إضافة خدمة "${input.title.ar}" بنجاح.`);
+      showToast(
+        pick(
+          `تمت إضافة خدمة "${input.title.ar}" بنجاح.`,
+          `Added service "${input.title.en}" successfully.`,
+        ),
+      );
     }
     setEditingService(null);
   };
 
   const confirmDelete = () => {
     if (!deletingService) return;
-    const deletedTitle = deletingService.title.ar;
+    const deletedTitle = deletingService.title[locale];
     deleteService(deletingService.id);
     setDeletingService(null);
-    showToast(`تم حذف خدمة "${deletedTitle}".`);
+    showToast(
+      pick(
+        `تم حذف خدمة "${deletedTitle}".`,
+        `Deleted service "${deletedTitle}".`,
+      ),
+    );
   };
 
   const isEn = displayLang === "en";
@@ -161,42 +185,42 @@ export default function ServicesManager({
           <div className="space-y-2">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold border border-onyx-icon/30 bg-onyx-icon/10 text-onyx-icon">
               <Sparkles className="w-3.5 h-3.5" />
-              إدارة الخدمات والباقات · عربي &amp; English
+              {pick("إدارة الخدمات والباقات", "Services & Packages")}
             </span>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-onyx-text">
-              صفحة الخدمات
+              {pick("صفحة الخدمات", "Services Management")}
             </h1>
             <p className="text-sm text-onyx-muted max-w-2xl">
-              استعرض جميع خدمات الاستوديو باللغتين العربية والإنجليزية، أضف خدمات
-              جديدة، عدّل الأسعار والوقت المتوقع والبنود المشمولة، أو احذف أي
-              خدمة بكل سهولة.
+              {pick(
+                "استعرض جميع خدمات الاستوديو باللغتين العربية والإنجليزية، أضف خدمات جديدة، عدّل الأسعار والوقت المتوقع والبنود المشمولة، أو احذف أي خدمة بكل سهولة.",
+                "Browse studio services in Arabic & English, add new services, update starting prices, duration, and included features.",
+              )}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3 shrink-0">
-            {/* Display Language Toggle */}
             <div className="inline-flex p-1 rounded-xl border border-onyx-border bg-onyx-bg">
               <button
                 type="button"
-                onClick={() => setDisplayLang("ar")}
+                onClick={() => setOverrideLang("ar")}
                 className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   displayLang === "ar"
                     ? "bg-onyx-primary text-onyx-primary-text shadow-sm"
                     : "text-onyx-muted hover:text-onyx-text"
                 }`}
               >
-                عرض بالعربي
+                {pick("عربي", "Arabic")}
               </button>
               <button
                 type="button"
-                onClick={() => setDisplayLang("en")}
+                onClick={() => setOverrideLang("en")}
                 className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   displayLang === "en"
                     ? "bg-onyx-primary text-onyx-primary-text shadow-sm"
                     : "text-onyx-muted hover:text-onyx-text"
                 }`}
               >
-                English
+                {pick("إنجليزي", "English")}
               </button>
             </div>
 
@@ -206,7 +230,7 @@ export default function ServicesManager({
               className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl text-sm font-semibold bg-onyx-primary text-onyx-primary-text shadow-[0_8px_22px_var(--onyx-glow)] hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              <span>إضافة خدمة جديدة</span>
+              <span>{pick("إضافة خدمة جديدة", "Add New Service")}</span>
             </button>
           </div>
         </div>
@@ -214,13 +238,13 @@ export default function ServicesManager({
 
       {/* ===== Summary Stat Cards ===== */}
       <section
-        aria-label="ملخص الخدمات"
+        aria-label={pick("ملخص الخدمات", "Services summary")}
         className="grid grid-cols-1 sm:grid-cols-3 gap-4 lg:gap-5"
       >
         <article className="onyx-card rounded-2xl p-5 flex items-center justify-between gap-4">
           <div>
             <p className="text-xs font-semibold text-onyx-muted">
-              إجمالي الخدمات
+              {pick("إجمالي الخدمات", "Total Services")}
             </p>
             <p className="text-2xl font-extrabold tabular-nums text-onyx-text mt-1">
               {stats.count}
@@ -234,7 +258,7 @@ export default function ServicesManager({
         <article className="onyx-card rounded-2xl p-5 flex items-center justify-between gap-4">
           <div>
             <p className="text-xs font-semibold text-onyx-muted">
-              أقل سعر يبدأ من
+              {pick("أقل سعر يبدأ من", "Lowest Starting Price")}
             </p>
             <p className="text-2xl font-extrabold tabular-nums text-onyx-icon mt-1">
               ${stats.minPrice}
@@ -248,7 +272,7 @@ export default function ServicesManager({
         <article className="onyx-card rounded-2xl p-5 flex items-center justify-between gap-4">
           <div>
             <p className="text-xs font-semibold text-onyx-muted">
-              متوسط سعر الخدمة
+              {pick("متوسط سعر الخدمة", "Average Service Price")}
             </p>
             <p className="text-2xl font-extrabold tabular-nums text-onyx-text mt-1">
               ${stats.avgPrice}
@@ -269,13 +293,19 @@ export default function ServicesManager({
           <div className="space-y-1">
             <h2 className="text-lg font-bold text-onyx-text">
               {searchQuery.trim()
-                ? "لا توجد خدمات مطابقة للبحث"
-                : "لا توجد خدمات حالياً"}
+                ? pick("لا توجد خدمات مطابقة للبحث", "No matching services")
+                : pick("لا توجد خدمات حالياً", "No services yet")}
             </h2>
             <p className="text-sm text-onyx-muted max-w-md">
               {searchQuery.trim()
-                ? "جرّب البحث بكلمة أخرى بالعربية أو الإنجليزية."
-                : "ابدأ بإضافة أول خدمة لتظهر هنا مع السعر والوقت المتوقع والتفاصيل."}
+                ? pick(
+                    "جرّب البحث بكلمة أخرى بالعربية أو الإنجليزية.",
+                    "Try searching with a different keyword in Arabic or English.",
+                  )
+                : pick(
+                    "ابدأ بإضافة أول خدمة لتظهر هنا مع السعر والوقت المتوقع والتفاصيل.",
+                    "Start by adding your first service with pricing, duration, and details.",
+                  )}
             </p>
           </div>
           {!searchQuery.trim() && (
@@ -285,13 +315,13 @@ export default function ServicesManager({
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-onyx-primary text-onyx-primary-text shadow-[0_8px_22px_var(--onyx-glow)] hover:opacity-95 transition-opacity cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              <span>إضافة خدمة جديدة</span>
+              <span>{pick("إضافة خدمة جديدة", "Add New Service")}</span>
             </button>
           )}
         </section>
       ) : (
         <section
-          aria-label="قائمة الخدمات"
+          aria-label={pick("قائمة الخدمات", "Services list")}
           className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 lg:gap-6"
         >
           {filteredServices.map((service) => {
@@ -399,7 +429,7 @@ export default function ServicesManager({
                       className="flex-1 inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-xl text-xs font-semibold border border-onyx-border bg-onyx-bg text-onyx-text hover:border-onyx-icon/50 hover:text-onyx-icon transition-all cursor-pointer"
                     >
                       <Eye className="w-3.5 h-3.5" />
-                      <span>عرض</span>
+                      <span>{pick("عرض", "View")}</span>
                     </button>
 
                     <button
@@ -408,14 +438,17 @@ export default function ServicesManager({
                       className="flex-1 inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-xl text-xs font-semibold border border-onyx-icon/35 bg-onyx-icon/10 text-onyx-icon hover:bg-onyx-icon/20 transition-all cursor-pointer"
                     >
                       <Pencil className="w-3.5 h-3.5" />
-                      <span>تعديل</span>
+                      <span>{pick("تعديل", "Edit")}</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => setDeletingService(service)}
-                      aria-label={`حذف خدمة ${service.title.ar}`}
-                      title="حذف الخدمة"
+                      aria-label={pick(
+                        `حذف خدمة ${service.title.ar}`,
+                        `Delete service ${service.title.en}`,
+                      )}
+                      title={pick("حذف الخدمة", "Delete service")}
                       className="w-9 h-9 inline-flex items-center justify-center rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-500 dark:text-rose-400 hover:bg-rose-500/20 transition-all cursor-pointer shrink-0"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -470,14 +503,14 @@ export default function ServicesManager({
                   id="delete-service-title"
                   className="text-base font-bold text-onyx-text"
                 >
-                  تأكيد حذف الخدمة
+                  {pick("تأكيد حذف الخدمة", "Confirm Delete Service")}
                 </h2>
               </div>
 
               <button
                 type="button"
                 onClick={() => setDeletingService(null)}
-                aria-label="إغلاق"
+                aria-label={pick("إغلاق", "Close")}
                 className="w-8 h-8 rounded-lg border border-onyx-border bg-onyx-bg flex items-center justify-center text-onyx-muted hover:text-onyx-text cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -486,12 +519,15 @@ export default function ServicesManager({
 
             <div className="p-6 space-y-5">
               <p className="text-sm text-onyx-muted leading-relaxed">
-                هل أنت متأكد من حذف خدمة{" "}
+                {pick(
+                  "هل أنت متأكد من حذف خدمة",
+                  "Are you sure you want to delete service",
+                )}{" "}
                 <strong className="text-onyx-text">
                   &quot;{deletingService.title.ar} / {deletingService.title.en}
                   &quot;
                 </strong>
-                ؟ سيتم إزالتها من قائمة الخدمات مباشرة.
+                ?
               </p>
 
               <div className="flex items-center justify-end gap-2.5">
@@ -500,7 +536,7 @@ export default function ServicesManager({
                   onClick={() => setDeletingService(null)}
                   className="px-4 py-2.5 rounded-xl text-sm font-semibold border border-onyx-border bg-onyx-phone text-onyx-text hover:bg-onyx-elevated transition-colors cursor-pointer"
                 >
-                  إلغاء
+                  {pick("إلغاء", "Cancel")}
                 </button>
                 <button
                   type="button"
@@ -508,7 +544,7 @@ export default function ServicesManager({
                   className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-500 transition-colors cursor-pointer"
                 >
                   <Trash2 className="w-4 h-4" />
-                  <span>تأكيد الحذف</span>
+                  <span>{pick("تأكيد الحذف", "Confirm Delete")}</span>
                 </button>
               </div>
             </div>

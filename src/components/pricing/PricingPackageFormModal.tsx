@@ -23,6 +23,7 @@ import type {
 } from "@/data/types";
 import type { PricingPackageItem } from "@/data/pricing";
 import type { PricingPackageInput } from "@/components/providers/DashboardContentProvider";
+import { useLocale } from "@/components/providers/LocaleProvider";
 
 interface PricingPackageFormModalProps {
   initialItem: PricingPackageItem | null;
@@ -39,8 +40,8 @@ export default function PricingPackageFormModal({
   onSave,
 }: PricingPackageFormModalProps) {
   const isEdit = Boolean(initialItem);
-
-  const [activeLang, setActiveLang] = useState<ContentLocale>("ar");
+  const { locale, pick } = useLocale();
+  const [activeLang, setActiveLang] = useState<ContentLocale>(locale);
 
   const [title, setTitle] = useState<LocalizedText>(
     initialItem ? { ...initialItem.title } : { ar: "", en: "" },
@@ -138,7 +139,12 @@ export default function PricingPackageFormModal({
       !Number.isFinite(parsedSuv) ||
       parsedSuv <= 0
     ) {
-      setFormError("يرجى إدخال سعر صحيح أكبر من صفر للسيدان و SUV.");
+      setFormError(
+        pick(
+          "يرجى إدخال سعر صحيح أكبر من صفر للسيدان و SUV.",
+          "Please enter valid prices greater than zero for Sedan and SUV.",
+        ),
+      );
       return;
     }
 
@@ -163,14 +169,22 @@ export default function PricingPackageFormModal({
 
     if (!cleanTitle.ar || cleanFeatures.ar.length === 0) {
       setActiveLang("ar");
-      setFormError("يرجى إدخال اسم الباقة وميزة واحدة على الأقل بالعربية.");
+      setFormError(
+        pick(
+          "يرجى إدخال اسم الباقة وميزة واحدة على الأقل بالعربية.",
+          "Please enter the Arabic package name and at least one feature.",
+        ),
+      );
       return;
     }
 
     if (!cleanTitle.en || cleanFeatures.en.length === 0) {
       setActiveLang("en");
       setFormError(
-        "يرجى إدخال اسم الباقة وميزة واحدة على الأقل بالإنجليزية أيضاً.",
+        pick(
+          "يرجى إدخال اسم الباقة وميزة واحدة على الأقل بالإنجليزية أيضاً.",
+          "Please enter the English package name and at least one feature.",
+        ),
       );
       return;
     }
@@ -213,7 +227,9 @@ export default function PricingPackageFormModal({
               id="pricing-pkg-form-title"
               className="text-base font-bold text-onyx-text"
             >
-              {isEdit ? "تعديل باقة السعر" : "إضافة باقة سعر جديدة"}
+              {isEdit
+                ? pick("تعديل باقة السعر", "Edit Pricing Package")
+                : pick("إضافة باقة سعر جديدة", "Add Pricing Package")}
             </h2>
           </div>
 
@@ -234,7 +250,7 @@ export default function PricingPackageFormModal({
                     arComplete ? "bg-emerald-400" : "bg-amber-400"
                   }`}
                 />
-                العربية (AR)
+                {pick("عربي", "Arabic (AR)")}
               </button>
               <button
                 type="button"
@@ -250,14 +266,14 @@ export default function PricingPackageFormModal({
                     enComplete ? "bg-emerald-400" : "bg-amber-400"
                   }`}
                 />
-                English (EN)
+                {pick("إنجليزي", "English (EN)")}
               </button>
             </div>
 
             <button
               type="button"
               onClick={onClose}
-              aria-label="إغلاق"
+              aria-label={pick("إغلاق", "Close")}
               className="w-8 h-8 rounded-lg border border-onyx-border bg-onyx-bg flex items-center justify-center text-onyx-muted hover:text-onyx-text cursor-pointer"
             >
               <X className="w-4 h-4" />
@@ -316,7 +332,7 @@ export default function PricingPackageFormModal({
                 <label className="flex flex-col gap-1">
                   <span className="inline-flex items-center gap-1 text-xs font-semibold text-onyx-muted">
                     <Car className="w-3.5 h-3.5 text-onyx-icon" />
-                    <span>سعر السيدان ($)</span>
+                    <span>{pick("سعر السيدان ($)", "Sedan Price ($)")}</span>
                   </span>
                   <input
                     type="number"
@@ -335,7 +351,7 @@ export default function PricingPackageFormModal({
                 <label className="flex flex-col gap-1">
                   <span className="inline-flex items-center gap-1 text-xs font-semibold text-onyx-muted">
                     <Truck className="w-3.5 h-3.5 text-onyx-icon" />
-                    <span>سعر SUV ($)</span>
+                    <span>{pick("سعر SUV ($)", "SUV Price ($)")}</span>
                   </span>
                   <input
                     type="number"
@@ -364,10 +380,13 @@ export default function PricingPackageFormModal({
                   />
                   <div>
                     <p className="text-xs font-bold text-onyx-text">
-                      تمييز كـ &quot;الأكثر حجزاً&quot;
+                      {pick('تمييز كـ "الأكثر حجزاً"', 'Highlight as "Most Booked"')}
                     </p>
                     <p className="text-[11px] text-onyx-muted">
-                      تظهر الباقة بإطار مميز وبشارة الأكثر حجزاً
+                      {pick(
+                        "تظهر الباقة بإطار مميز وبشارة الأكثر حجزاً",
+                        "Highlights this tier with a featured border & badge",
+                      )}
                     </p>
                   </div>
                 </div>
@@ -410,7 +429,7 @@ export default function PricingPackageFormModal({
                   className="inline-flex items-center gap-1 h-[38px] px-3.5 rounded-xl text-xs font-semibold border border-onyx-icon/40 bg-onyx-icon/15 text-onyx-icon hover:bg-onyx-icon/25 transition-colors cursor-pointer shrink-0"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  <span>إضافة</span>
+                  <span>{pick("إضافة", "Add")}</span>
                 </button>
               </div>
 
@@ -437,13 +456,13 @@ export default function PricingPackageFormModal({
                         onChange={(e) =>
                           handleUpdateFeature(idx, e.target.value)
                         }
-                        aria-label={`الميزة رقم ${idx + 1}`}
+                        aria-label={pick(`الميزة رقم ${idx + 1}`, `Feature ${idx + 1}`)}
                         className="flex-1 bg-transparent text-xs sm:text-sm text-onyx-text outline-none min-w-0"
                       />
                       <button
                         type="button"
                         onClick={() => handleRemoveFeature(idx)}
-                        aria-label="حذف الميزة"
+                        aria-label={pick("حذف الميزة", "Remove feature")}
                         className="w-6 h-6 rounded-lg flex items-center justify-center text-onyx-muted hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer shrink-0"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -459,7 +478,7 @@ export default function PricingPackageFormModal({
         {/* Sticky Footer */}
         <div className="px-6 py-3.5 border-t border-onyx-border flex flex-wrap items-center justify-between gap-2.5 shrink-0 bg-onyx-surface">
           <p className="text-[11px] text-onyx-muted">
-            اكتمال اللغتين:{" "}
+            {pick("اكتمال اللغتين:", "Bilingual status:")}{" "}
             <span
               className={
                 arComplete
@@ -467,7 +486,7 @@ export default function PricingPackageFormModal({
                   : "text-amber-400 font-bold"
               }
             >
-              العربية
+              {pick("العربية", "Arabic")}
             </span>{" "}
             ·{" "}
             <span
@@ -477,7 +496,7 @@ export default function PricingPackageFormModal({
                   : "text-amber-400 font-bold"
               }
             >
-              English
+              {pick("الإنجليزية", "English")}
             </span>
           </p>
 
@@ -487,13 +506,15 @@ export default function PricingPackageFormModal({
               onClick={onClose}
               className="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-onyx-border bg-onyx-phone text-onyx-text hover:bg-onyx-elevated transition-colors cursor-pointer"
             >
-              إلغاء
+              {pick("إلغاء", "Cancel")}
             </button>
             <button
               type="submit"
               className="px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-onyx-primary text-onyx-primary-text shadow-[0_6px_18px_var(--onyx-glow)] hover:opacity-95 transition-opacity cursor-pointer"
             >
-              {isEdit ? "حفظ التعديلات" : "إضافة الباقة"}
+              {isEdit
+                ? pick("حفظ التعديلات", "Save Changes")
+                : pick("إضافة الباقة", "Add Package")}
             </button>
           </div>
         </div>

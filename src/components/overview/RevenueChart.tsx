@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 import type { RevenuePoint } from "@/data/dashboard";
+import { useLocale } from "@/components/providers/LocaleProvider";
 
 interface RevenueChartProps {
   data: RevenuePoint[];
 }
 
 export default function RevenueChart({ data }: RevenueChartProps) {
+  const { isEn, pick } = useLocale();
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
   const maxRevenue = Math.max(...data.map((d) => d.revenue), 1);
@@ -26,8 +28,12 @@ export default function RevenueChart({ data }: RevenueChartProps) {
         <div className="flex items-center gap-3">
           <span className="w-2.5 h-2.5 rounded-full bg-onyx-icon shadow-[0_0_10px_var(--onyx-icon)]" />
           <span className="text-xs sm:text-sm font-medium text-onyx-muted">
-            {hoveredIdx !== null ? "الفترة المحددة:" : "أعلى أداء:"}{" "}
-            <strong className="text-onyx-text">{activePoint.label}</strong>
+            {hoveredIdx !== null
+              ? pick("الفترة المحددة:", "Selected period:")
+              : pick("أعلى أداء:", "Peak performance:")}{" "}
+            <strong className="text-onyx-text">
+              {isEn ? activePoint.labelEn : activePoint.label}
+            </strong>
           </span>
         </div>
 
@@ -36,14 +42,13 @@ export default function RevenueChart({ data }: RevenueChartProps) {
             ${activePoint.revenue.toLocaleString("en-US")}
           </span>
           <span className="text-onyx-muted">
-            {activePoint.bookings} حجز
+            {activePoint.bookings} {pick("حجز", "bookings")}
           </span>
         </div>
       </div>
 
       {/* Bars container */}
       <div className="relative pt-6">
-        {/* Horizontal dashed guides */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-6 bottom-8 flex flex-col justify-between"
@@ -63,7 +68,10 @@ export default function RevenueChart({ data }: RevenueChartProps) {
           }}
         >
           {data.map((point, idx) => {
-            const pct = Math.max(10, Math.round((point.revenue / maxRevenue) * 100));
+            const pct = Math.max(
+              10,
+              Math.round((point.revenue / maxRevenue) * 100),
+            );
             const isActive =
               hoveredIdx === idx || (hoveredIdx === null && idx === peakIdx);
 
@@ -77,7 +85,6 @@ export default function RevenueChart({ data }: RevenueChartProps) {
                 tabIndex={0}
                 className="group relative flex flex-col items-center justify-end h-full outline-none cursor-pointer"
               >
-                {/* Floating value tooltip */}
                 <div
                   className={`mb-2 px-2 py-1 rounded-lg border text-[11px] font-bold tabular-nums whitespace-nowrap transition-all duration-200 ${
                     isActive
@@ -88,7 +95,6 @@ export default function RevenueChart({ data }: RevenueChartProps) {
                   ${point.revenue.toLocaleString("en-US")}
                 </div>
 
-                {/* Bar track */}
                 <div className="w-full max-w-[44px] flex-1 flex items-end">
                   <div
                     className={`w-full rounded-t-xl transition-all duration-500 ${
@@ -100,13 +106,14 @@ export default function RevenueChart({ data }: RevenueChartProps) {
                   />
                 </div>
 
-                {/* X-axis label */}
                 <span
                   className={`mt-3 text-[10px] sm:text-xs font-medium truncate max-w-full transition-colors ${
-                    isActive ? "text-onyx-text font-semibold" : "text-onyx-muted"
+                    isActive
+                      ? "text-onyx-text font-semibold"
+                      : "text-onyx-muted"
                   }`}
                 >
-                  {point.label}
+                  {isEn ? point.labelEn : point.label}
                 </span>
               </div>
             );

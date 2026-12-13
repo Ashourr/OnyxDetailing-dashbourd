@@ -15,6 +15,7 @@ import {
   useDashboardContent,
   type QuestionInput,
 } from "@/components/providers/DashboardContentProvider";
+import { useLocale } from "@/components/providers/LocaleProvider";
 import type { ContentLocale } from "@/data/types";
 import type { QuestionItem } from "@/data/questions";
 import QuestionFormModal from "./QuestionFormModal";
@@ -34,7 +35,15 @@ export default function QuestionsManager({
   const { questions, addQuestion, updateQuestion, deleteQuestion } =
     useDashboardContent();
 
-  const [displayLang, setDisplayLang] = useState<ContentLocale>("ar");
+  const { locale, pick } = useLocale();
+  const [langOverride, setLangOverride] = useState<{
+    base: ContentLocale;
+    lang: ContentLocale;
+  } | null>(null);
+  const displayLang: ContentLocale =
+    langOverride && langOverride.base === locale ? langOverride.lang : locale;
+  const setOverrideLang = (lang: ContentLocale) =>
+    setLangOverride({ base: locale, lang });
   const [formOpen, setFormOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<QuestionItem | null>(null);
   const [viewingItem, setViewingItem] = useState<QuestionItem | null>(null);
@@ -75,10 +84,12 @@ export default function QuestionsManager({
   const handleSave = (input: QuestionInput) => {
     if (activeEditingItem) {
       updateQuestion(activeEditingItem.id, input);
-      showToast("تم تعديل السؤال بنجاح.");
+      showToast(pick("تم تعديل السؤال بنجاح.", "Question updated successfully."));
     } else {
       addQuestion(input);
-      showToast("تمت إضافة السؤال الجديد بنجاح.");
+      showToast(
+        pick("تمت إضافة السؤال الجديد بنجاح.", "New question added successfully."),
+      );
     }
     setEditingItem(null);
   };
@@ -87,7 +98,7 @@ export default function QuestionsManager({
     if (!deletingItem) return;
     deleteQuestion(deletingItem.id);
     setDeletingItem(null);
-    showToast("تم حذف السؤال بنجاح.");
+    showToast(pick("تم حذف السؤال بنجاح.", "Question deleted successfully."));
   };
 
   const isEn = displayLang === "en";
@@ -123,14 +134,19 @@ export default function QuestionsManager({
           <div className="space-y-2">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold border border-onyx-icon/30 bg-onyx-icon/10 text-onyx-icon">
               <HelpCircle className="w-3.5 h-3.5" />
-              الأسئلة الشائعة · Questions ({questions.length} أسئلة)
+              {pick(
+                `الأسئلة الشائعة (${questions.length} أسئلة)`,
+                `Frequently Asked Questions (${questions.length})`,
+              )}
             </span>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-onyx-text">
-              إدارة الأسئلة الشائعة
+              {pick("إدارة الأسئلة الشائعة", "FAQ Management")}
             </h1>
             <p className="text-sm text-onyx-muted max-w-2xl">
-              عرض وإضافة وتعديل وحذف الأسئلة الشائعة وإجاباتها باللغتين العربية
-              والإنجليزية.
+              {pick(
+                "عرض وإضافة وتعديل وحذف الأسئلة الشائعة وإجاباتها باللغتين العربية والإنجليزية.",
+                "View, add, edit, and delete frequently asked questions and answers in Arabic & English.",
+              )}
             </p>
           </div>
 
@@ -138,25 +154,25 @@ export default function QuestionsManager({
             <div className="inline-flex p-1 rounded-xl border border-onyx-border bg-onyx-bg">
               <button
                 type="button"
-                onClick={() => setDisplayLang("ar")}
+                onClick={() => setOverrideLang("ar")}
                 className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   displayLang === "ar"
                     ? "bg-onyx-primary text-onyx-primary-text shadow-sm"
                     : "text-onyx-muted hover:text-onyx-text"
                 }`}
               >
-                عرض بالعربي
+                {pick("عربي", "Arabic")}
               </button>
               <button
                 type="button"
-                onClick={() => setDisplayLang("en")}
+                onClick={() => setOverrideLang("en")}
                 className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   displayLang === "en"
                     ? "bg-onyx-primary text-onyx-primary-text shadow-sm"
                     : "text-onyx-muted hover:text-onyx-text"
                 }`}
               >
-                English
+                {pick("إنجليزي", "English")}
               </button>
             </div>
 
@@ -169,7 +185,7 @@ export default function QuestionsManager({
               className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl text-sm font-semibold bg-onyx-primary text-onyx-primary-text shadow-[0_8px_22px_var(--onyx-glow)] hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              <span>إضافة سؤال جديد</span>
+              <span>{pick("إضافة سؤال جديد", "Add Question")}</span>
             </button>
           </div>
         </div>
@@ -178,10 +194,13 @@ export default function QuestionsManager({
       {/* Questions List */}
       {filteredItems.length === 0 ? (
         <section className="onyx-card rounded-3xl p-10 text-center text-sm text-onyx-muted">
-          لا توجد أسئلة مطابقة للبحث الحالي.
+          {pick("لا توجد أسئلة مطابقة للبحث الحالي.", "No questions match your search.")}
         </section>
       ) : (
-        <section aria-label="قائمة الأسئلة الشائعة" className="flex flex-col gap-4">
+        <section
+          aria-label={pick("قائمة الأسئلة الشائعة", "FAQ list")}
+          className="flex flex-col gap-4"
+        >
           {filteredItems.map((item, idx) => (
             <article
               key={item.id}
@@ -211,7 +230,7 @@ export default function QuestionsManager({
                   className="flex-1 lg:flex-none inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-xl text-xs font-semibold border border-onyx-border bg-onyx-bg text-onyx-text hover:border-onyx-icon/50 hover:text-onyx-icon transition-all cursor-pointer"
                 >
                   <Eye className="w-3.5 h-3.5" />
-                  <span>عرض</span>
+                  <span>{pick("عرض", "View")}</span>
                 </button>
 
                 <button
@@ -223,14 +242,14 @@ export default function QuestionsManager({
                   className="flex-1 lg:flex-none inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-xl text-xs font-semibold border border-onyx-icon/35 bg-onyx-icon/10 text-onyx-icon hover:bg-onyx-icon/20 transition-all cursor-pointer"
                 >
                   <Pencil className="w-3.5 h-3.5" />
-                  <span>تعديل</span>
+                  <span>{pick("تعديل", "Edit")}</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setDeletingItem(item)}
-                  aria-label="حذف السؤال"
-                  title="حذف"
+                  aria-label={pick("حذف السؤال", "Delete question")}
+                  title={pick("حذف", "Delete")}
                   className="w-9 h-9 inline-flex items-center justify-center rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-500 dark:text-rose-400 hover:bg-rose-500/20 transition-all cursor-pointer shrink-0"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -283,14 +302,14 @@ export default function QuestionsManager({
                   id="delete-question-title"
                   className="text-base font-bold text-onyx-text"
                 >
-                  تأكيد حذف السؤال
+                  {pick("تأكيد حذف السؤال", "Confirm Delete Question")}
                 </h2>
               </div>
 
               <button
                 type="button"
                 onClick={() => setDeletingItem(null)}
-                aria-label="إغلاق"
+                aria-label={pick("إغلاق", "Close")}
                 className="w-8 h-8 rounded-lg border border-onyx-border bg-onyx-bg flex items-center justify-center text-onyx-muted hover:text-onyx-text cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -299,11 +318,11 @@ export default function QuestionsManager({
 
             <div className="p-6 space-y-5">
               <p className="text-sm text-onyx-muted leading-relaxed">
-                هل أنت متأكد من حذف السؤال{" "}
+                {pick("هل أنت متأكد من حذف السؤال", "Are you sure you want to delete question")}{" "}
                 <strong className="text-onyx-text">
-                  &quot;{deletingItem.question.ar}&quot;
+                  &quot;{deletingItem.question[locale]}&quot;
                 </strong>
-                ؟
+                ?
               </p>
 
               <div className="flex items-center justify-end gap-2.5">
@@ -312,7 +331,7 @@ export default function QuestionsManager({
                   onClick={() => setDeletingItem(null)}
                   className="px-4 py-2.5 rounded-xl text-sm font-semibold border border-onyx-border bg-onyx-phone text-onyx-text hover:bg-onyx-elevated transition-colors cursor-pointer"
                 >
-                  إلغاء
+                  {pick("إلغاء", "Cancel")}
                 </button>
                 <button
                   type="button"
@@ -320,7 +339,7 @@ export default function QuestionsManager({
                   className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-500 transition-colors cursor-pointer"
                 >
                   <Trash2 className="w-4 h-4" />
-                  <span>تأكيد الحذف</span>
+                  <span>{pick("تأكيد الحذف", "Confirm Delete")}</span>
                 </button>
               </div>
             </div>

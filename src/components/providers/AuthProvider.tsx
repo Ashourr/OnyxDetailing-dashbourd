@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { DEFAULT_ADMIN_ACCOUNT, type AdminAccount } from "@/data/auth";
+import { useLocale } from "@/components/providers/LocaleProvider";
 
 const ACCOUNT_STORAGE_KEY = "onyx-dashboard-admin-account";
 const SESSION_STORAGE_KEY = "onyx-dashboard-session";
@@ -110,41 +111,52 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const { pick } = useLocale();
   const snapshot = useSyncExternalStore(
     subscribe,
     readClientSnapshot,
     () => SERVER_SNAPSHOT,
   );
 
-  const login = useCallback((identifier: string, password: string): AuthResult => {
-    const current = readClientSnapshot();
-    const cleanId = identifier.trim().toLowerCase();
-    const cleanPass = password;
+  const login = useCallback(
+    (identifier: string, password: string): AuthResult => {
+      const current = readClientSnapshot();
+      const cleanId = identifier.trim().toLowerCase();
+      const cleanPass = password;
 
-    if (!cleanId || !cleanPass) {
-      return {
-        ok: false,
-        error: "يرجى إدخال الاسم أو البريد الإلكتروني وكلمة المرور.",
-      };
-    }
+      if (!cleanId || !cleanPass) {
+        return {
+          ok: false,
+          error: pick(
+            "يرجى إدخال الاسم أو البريد الإلكتروني وكلمة المرور.",
+            "Please enter your name or email and password.",
+          ),
+        };
+      }
 
-    const matchesName = current.account.name.trim().toLowerCase() === cleanId;
-    const matchesEmail = current.account.email.trim().toLowerCase() === cleanId;
-    const matchesPassword = current.account.password === cleanPass;
+      const matchesName = current.account.name.trim().toLowerCase() === cleanId;
+      const matchesEmail =
+        current.account.email.trim().toLowerCase() === cleanId;
+      const matchesPassword = current.account.password === cleanPass;
 
-    if ((!matchesName && !matchesEmail) || !matchesPassword) {
-      return {
-        ok: false,
-        error: "بيانات الدخول غير صحيحة. تأكد من الاسم/البريد وكلمة المرور.",
-      };
-    }
+      if ((!matchesName && !matchesEmail) || !matchesPassword) {
+        return {
+          ok: false,
+          error: pick(
+            "بيانات الدخول غير صحيحة. تأكد من الاسم/البريد وكلمة المرور.",
+            "Invalid credentials. Please check your name/email and password.",
+          ),
+        };
+      }
 
-    setClientSnapshot({
-      ...current,
-      isAuthenticated: true,
-    });
-    return { ok: true };
-  }, []);
+      setClientSnapshot({
+        ...current,
+        isAuthenticated: true,
+      });
+      return { ok: true };
+    },
+    [pick],
+  );
 
   const logout = useCallback(() => {
     const current = readClientSnapshot();
@@ -163,7 +175,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!cleanName || !cleanEmail) {
         return {
           ok: false,
-          error: "يرجى إدخال الاسم والبريد الإلكتروني.",
+          error: pick(
+            "يرجى إدخال الاسم والبريد الإلكتروني.",
+            "Please enter both name and email.",
+          ),
         };
       }
 
@@ -171,7 +186,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!emailRegex.test(cleanEmail)) {
         return {
           ok: false,
-          error: "يرجى إدخال بريد إلكتروني صحيح.",
+          error: pick(
+            "يرجى إدخال بريد إلكتروني صحيح.",
+            "Please enter a valid email address.",
+          ),
         };
       }
 
@@ -181,19 +199,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!input.currentPassword) {
           return {
             ok: false,
-            error: "يرجى إدخال كلمة المرور الحالية لتأكيد تغيير كلمة المرور.",
+            error: pick(
+              "يرجى إدخال كلمة المرور الحالية لتأكيد تغيير كلمة المرور.",
+              "Please enter your current password to confirm the change.",
+            ),
           };
         }
         if (input.currentPassword !== current.account.password) {
           return {
             ok: false,
-            error: "كلمة المرور الحالية غير صحيحة.",
+            error: pick(
+              "كلمة المرور الحالية غير صحيحة.",
+              "Current password is incorrect.",
+            ),
           };
         }
         if (input.newPassword.length < 6) {
           return {
             ok: false,
-            error: "كلمة المرور الجديدة يجب أن تكون 6 أحرف على الأقل.",
+            error: pick(
+              "كلمة المرور الجديدة يجب أن تكون 6 أحرف على الأقل.",
+              "New password must be at least 6 characters.",
+            ),
           };
         }
         nextPassword = input.newPassword;
@@ -210,7 +237,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
       return { ok: true };
     },
-    [],
+    [pick],
   );
 
   const resetAdminCredentials = useCallback(() => {

@@ -12,17 +12,20 @@ import {
   Truck,
   Sparkles,
   ArrowUpLeft,
+  ArrowUpRight,
   Car,
 } from "lucide-react";
 import {
   ACTIVE_CREWS,
   PERIOD_STATS,
   SERVICE_METRICS,
+  localizeBookingValue,
   type BookingRecord,
   type BookingStatus,
   type PeriodKey,
 } from "@/data/dashboard";
 import { useDashboardContent } from "@/components/providers/DashboardContentProvider";
+import { useLocale } from "@/components/providers/LocaleProvider";
 import RevenueChart from "./RevenueChart";
 import QuickBookingModal from "./QuickBookingModal";
 
@@ -33,49 +36,47 @@ interface DashboardOverviewProps {
   onPendingCountChange: (count: number) => void;
 }
 
-const PERIOD_LABELS: { key: PeriodKey; label: string }[] = [
-  { key: "weekly", label: "أسبوعي" },
-  { key: "monthly", label: "شهري" },
-  { key: "yearly", label: "سنوي" },
-];
+const SERVICE_EN: Record<string, string> = {
+  full: "Full Detail",
+  ceramic: "Ceramic Coating",
+  paint: "Paint Correction",
+  interior: "Interior Deep Clean",
+  exterior: "Exterior & Maintenance",
+};
 
 const STATUS_META: Record<
   BookingStatus,
-  { label: string; badgeClass: string; dotClass: string }
+  { ar: string; en: string; badgeClass: string; dotClass: string }
 > = {
   completed: {
-    label: "مكتمل",
+    ar: "مكتمل",
+    en: "Completed",
     badgeClass:
       "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
     dotClass: "bg-emerald-500",
   },
   in_progress: {
-    label: "قيد التنفيذ",
+    ar: "قيد التنفيذ",
+    en: "In Progress",
     badgeClass:
       "border-cyan-500/35 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300",
     dotClass: "bg-cyan-400 animate-pulse",
   },
   confirmed: {
-    label: "مؤكد",
+    ar: "مؤكد",
+    en: "Confirmed",
     badgeClass:
       "border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300",
     dotClass: "bg-sky-400",
   },
   pending: {
-    label: "معلق",
+    ar: "معلق",
+    en: "Pending",
     badgeClass:
       "border-amber-500/35 bg-amber-500/10 text-amber-700 dark:text-amber-300",
     dotClass: "bg-amber-400",
   },
 };
-
-const FILTER_TABS: { key: "all" | BookingStatus; label: string }[] = [
-  { key: "all", label: "الكل" },
-  { key: "in_progress", label: "قيد التنفيذ" },
-  { key: "confirmed", label: "مؤكد" },
-  { key: "pending", label: "معلق" },
-  { key: "completed", label: "مكتمل" },
-];
 
 export default function DashboardOverview({
   searchQuery,
@@ -84,12 +85,28 @@ export default function DashboardOverview({
   onPendingCountChange,
 }: DashboardOverviewProps) {
   const { bookings, addBooking, updateBookingStatus } = useDashboardContent();
+  const { isEn, pick } = useLocale();
   const [period, setPeriod] = useState<PeriodKey>("monthly");
   const [statusFilter, setStatusFilter] = useState<"all" | BookingStatus>(
     "all",
   );
 
   const stats = PERIOD_STATS[period];
+  const TrendArrow = isEn ? ArrowUpRight : ArrowUpLeft;
+
+  const periodLabels: { key: PeriodKey; label: string }[] = [
+    { key: "weekly", label: pick("أسبوعي", "Weekly") },
+    { key: "monthly", label: pick("شهري", "Monthly") },
+    { key: "yearly", label: pick("سنوي", "Yearly") },
+  ];
+
+  const filterTabs: { key: "all" | BookingStatus; label: string }[] = [
+    { key: "all", label: pick("الكل", "All") },
+    { key: "in_progress", label: pick("قيد التنفيذ", "In Progress") },
+    { key: "confirmed", label: pick("مؤكد", "Confirmed") },
+    { key: "pending", label: pick("معلق", "Pending") },
+    { key: "completed", label: pick("مكتمل", "Completed") },
+  ];
 
   const pendingCount = useMemo(
     () => bookings.filter((b) => b.status === "pending").length,
@@ -127,34 +144,40 @@ export default function DashboardOverview({
 
   const kpiCards = [
     {
-      title: "إجمالي الإيرادات",
+      title: pick("إجمالي الإيرادات", "Total Revenue"),
       value: stats.revenue,
       trend: stats.revenueTrend,
-      sub: "مقارنة بالفترة السابقة",
+      sub: pick("مقارنة بالفترة السابقة", "vs. previous period"),
       icon: DollarSign,
       accent: true,
     },
     {
-      title: "إجمالي الحجوزات",
+      title: pick("إجمالي الحجوزات", "Total Bookings"),
       value: stats.bookings,
       trend: stats.bookingsTrend,
-      sub: `${pendingCount} حجوزات بانتظار التأكيد`,
+      sub: pick(
+        `${pendingCount} حجوزات بانتظار التأكيد`,
+        `${pendingCount} bookings pending confirmation`,
+      ),
       icon: CalendarCheck2,
       accent: false,
     },
     {
-      title: "متوسط قيمة الزيارة",
+      title: pick("متوسط قيمة الزيارة", "Avg. Ticket Value"),
       value: stats.avgTicket,
       trend: stats.avgTicketTrend,
-      sub: "أعلى طلب على السيراميك والشامل",
+      sub: pick(
+        "أعلى طلب على السيراميك والشامل",
+        "Highest demand on Ceramic & Full Detail",
+      ),
       icon: TrendingUp,
       accent: false,
     },
     {
-      title: "معدل الإنجاز والرضا",
+      title: pick("معدل الإنجاز والرضا", "Completion & Rating"),
       value: stats.completionRate,
       trend: "4.9 ★",
-      sub: stats.completionDetail,
+      sub: pick(stats.completionDetail, "Verified customer visits · 4.9★"),
       icon: CheckCircle2,
       accent: false,
     },
@@ -181,20 +204,24 @@ export default function DashboardOverview({
           <div className="space-y-2">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold border border-onyx-icon/30 bg-onyx-icon/10 text-onyx-icon">
               <span className="w-2 h-2 rounded-full bg-onyx-icon animate-pulse" />
-              استوديو أونيكس المتنقل · فينيكس، أريزونا
+              {pick(
+                "استوديو أونيكس المتنقل · فينيكس، أريزونا",
+                "Onyx Mobile Studio · Phoenix, AZ",
+              )}
             </span>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-onyx-text">
-              نظرة عامة على لوحة التحكم
+              {pick("نظرة عامة على لوحة التحكم", "Dashboard Overview")}
             </h1>
             <p className="text-sm text-onyx-muted max-w-2xl">
-              تابع الإيرادات، حجوزات اليوم، أداء الخدمات، وحالة الفرق الميدانية
-              لحظة بلحظة.
+              {pick(
+                "تابع الإيرادات، حجوزات اليوم، أداء الخدمات، وحالة الفرق الميدانية لحظة بلحظة.",
+                "Track revenue, today's appointments, service performance, and live mobile crews in real time.",
+              )}
             </p>
           </div>
 
-          {/* Period Switcher */}
           <div className="inline-flex p-1.5 rounded-2xl border border-onyx-border bg-onyx-bg w-fit shrink-0">
-            {PERIOD_LABELS.map((item) => (
+            {periodLabels.map((item) => (
               <button
                 key={item.key}
                 type="button"
@@ -215,7 +242,7 @@ export default function DashboardOverview({
 
       {/* ===== 4 KPI Stat Cards ===== */}
       <section
-        aria-label="المؤشرات الرئيسية"
+        aria-label={pick("المؤشرات الرئيسية", "Key metrics")}
         className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 lg:gap-5"
       >
         {kpiCards.map((card) => {
@@ -256,7 +283,7 @@ export default function DashboardOverview({
                   {card.value}
                 </p>
                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold tabular-nums border border-onyx-icon/30 bg-onyx-icon/10 text-onyx-icon">
-                  <ArrowUpLeft className="w-3 h-3" />
+                  <TrendArrow className="w-3 h-3" />
                   {card.trend}
                 </span>
               </div>
@@ -269,32 +296,33 @@ export default function DashboardOverview({
         })}
       </section>
 
-      {/* ===== Analytics Row: Revenue Chart + Service Breakdown ===== */}
+      {/* ===== Analytics Row ===== */}
       <section
         id="analytics"
         className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6"
       >
-        {/* Revenue & Bookings Chart */}
         <div className="lg:col-span-8 onyx-card rounded-3xl p-5 sm:p-6 flex flex-col gap-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-lg font-bold text-onyx-text">
-                تحليل الإيرادات والحجوزات
+                {pick("تحليل الإيرادات والحجوزات", "Revenue & Bookings")}
               </h2>
               <p className="text-xs sm:text-sm text-onyx-muted mt-0.5">
-                حرّك المؤشر على أي عمود لعرض تفاصيل الإيراد وعدد الزيارات
+                {pick(
+                  "حرّك المؤشر على أي عمود لعرض تفاصيل الإيراد وعدد الزيارات",
+                  "Hover any bar to inspect revenue and visit counts",
+                )}
               </p>
             </div>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border border-onyx-border bg-onyx-bg text-onyx-muted">
               <Sparkles className="w-3.5 h-3.5 text-onyx-icon" />
-              البيانات بالدولار ($)
+              {pick("البيانات بالدولار ($)", "Amounts in USD ($)")}
             </span>
           </div>
 
           <RevenueChart data={stats.chart} />
         </div>
 
-        {/* Service Breakdown */}
         <div
           id="services"
           className="lg:col-span-4 onyx-card rounded-3xl p-5 sm:p-6 flex flex-col gap-5"
@@ -302,10 +330,13 @@ export default function DashboardOverview({
           <div className="flex items-center justify-between gap-2">
             <div>
               <h2 className="text-lg font-bold text-onyx-text">
-                الخدمات الأكثر طلباً
+                {pick("الخدمات الأكثر طلباً", "Top Services")}
               </h2>
               <p className="text-xs text-onyx-muted mt-0.5">
-                توزيع الإيرادات حسب نوع الخدمة
+                {pick(
+                  "توزيع الإيرادات حسب نوع الخدمة",
+                  "Revenue breakdown by service",
+                )}
               </p>
             </div>
             <span className="inline-flex items-center gap-1 text-xs font-bold text-onyx-icon">
@@ -319,7 +350,7 @@ export default function DashboardOverview({
               <div key={svc.key} className="flex flex-col gap-1.5">
                 <div className="flex items-center justify-between text-xs sm:text-sm">
                   <span className="font-semibold text-onyx-text">
-                    {svc.name}
+                    {isEn ? SERVICE_EN[svc.key] ?? svc.name : svc.name}
                   </span>
                   <span className="font-bold tabular-nums text-onyx-icon">
                     ${svc.revenue.toLocaleString("en-US")}
@@ -334,8 +365,12 @@ export default function DashboardOverview({
                 </div>
 
                 <div className="flex items-center justify-between text-[11px] text-onyx-muted">
-                  <span>{svc.bookings} حجز</span>
-                  <span className="tabular-nums">{svc.share}% من الدخل</span>
+                  <span>
+                    {svc.bookings} {pick("حجز", "bookings")}
+                  </span>
+                  <span className="tabular-nums">
+                    {svc.share}% {pick("من الدخل", "of revenue")}
+                  </span>
                 </div>
               </div>
             ))}
@@ -351,16 +386,18 @@ export default function DashboardOverview({
         <div className="p-5 sm:p-6 border-b border-onyx-border flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h2 className="text-lg font-bold text-onyx-text">
-              أحدث الحجوزات والمواعيد
+              {pick("أحدث الحجوزات والمواعيد", "Recent Bookings")}
             </h2>
             <p className="text-xs sm:text-sm text-onyx-muted mt-0.5">
-              يمكنك تصفية الحجوزات أو تحديث حالة أي طلب مباشرة من الجدول
+              {pick(
+                "يمكنك تصفية الحجوزات أو تحديث حالة أي طلب مباشرة من الجدول",
+                "Filter bookings or update any appointment status directly",
+              )}
             </p>
           </div>
 
-          {/* Filter Pills */}
           <div className="flex flex-wrap items-center gap-1.5">
-            {FILTER_TABS.map((tab) => (
+            {filterTabs.map((tab) => (
               <button
                 key={tab.key}
                 type="button"
@@ -381,13 +418,27 @@ export default function DashboardOverview({
           <table className="w-full text-start border-collapse min-w-[780px]">
             <thead>
               <tr className="border-b border-onyx-border bg-onyx-bg/60 text-xs font-semibold text-onyx-muted">
-                <th className="py-3.5 px-5 text-start">رقم الحجز</th>
-                <th className="py-3.5 px-4 text-start">العميل</th>
-                <th className="py-3.5 px-4 text-start">السيارة</th>
-                <th className="py-3.5 px-4 text-start">الخدمة</th>
-                <th className="py-3.5 px-4 text-start">الموقع والموعد</th>
-                <th className="py-3.5 px-4 text-start">القيمة</th>
-                <th className="py-3.5 px-5 text-start">الحالة</th>
+                <th className="py-3.5 px-5 text-start">
+                  {pick("رقم الحجز", "Booking ID")}
+                </th>
+                <th className="py-3.5 px-4 text-start">
+                  {pick("العميل", "Customer")}
+                </th>
+                <th className="py-3.5 px-4 text-start">
+                  {pick("السيارة", "Vehicle")}
+                </th>
+                <th className="py-3.5 px-4 text-start">
+                  {pick("الخدمة", "Service")}
+                </th>
+                <th className="py-3.5 px-4 text-start">
+                  {pick("الموقع والموعد", "Location & Time")}
+                </th>
+                <th className="py-3.5 px-4 text-start">
+                  {pick("القيمة", "Price")}
+                </th>
+                <th className="py-3.5 px-5 text-start">
+                  {pick("الحالة", "Status")}
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-onyx-border/70 text-sm">
@@ -397,7 +448,10 @@ export default function DashboardOverview({
                     colSpan={7}
                     className="py-12 px-5 text-center text-sm text-onyx-muted"
                   >
-                    لا توجد حجوزات مطابقة للبحث أو الفلتر الحالي.
+                    {pick(
+                      "لا توجد حجوزات مطابقة للبحث أو الفلتر الحالي.",
+                      "No bookings match your search or current filter.",
+                    )}
                   </td>
                 </tr>
               ) : (
@@ -413,7 +467,7 @@ export default function DashboardOverview({
                       </td>
                       <td className="py-4 px-4">
                         <p className="font-semibold text-onyx-text">
-                          {booking.customer}
+                          {localizeBookingValue(booking.customer, isEn)}
                         </p>
                         <p
                           dir="ltr"
@@ -427,26 +481,27 @@ export default function DashboardOverview({
                           <Car className="w-4 h-4 text-onyx-muted shrink-0" />
                           <div>
                             <p className="font-medium text-onyx-text">
-                              {booking.vehicle}
+                              {localizeBookingValue(booking.vehicle, isEn)}
                             </p>
                             <p className="text-xs text-onyx-muted">
-                              {booking.size}
+                              {localizeBookingValue(booking.size, isEn)}
                             </p>
                           </div>
                         </div>
                       </td>
                       <td className="py-4 px-4 font-medium text-onyx-text/90">
-                        {booking.service}
+                        {localizeBookingValue(booking.service, isEn)}
                       </td>
                       <td className="py-4 px-4">
                         <div className="flex flex-col gap-0.5 text-xs text-onyx-muted">
                           <span className="inline-flex items-center gap-1 text-onyx-text font-medium">
                             <MapPin className="w-3.5 h-3.5 text-onyx-icon" />
-                            {booking.city}
+                            {localizeBookingValue(booking.city, isEn)}
                           </span>
                           <span className="inline-flex items-center gap-1">
                             <Clock className="w-3 h-3" />
-                            {booking.date} · {booking.time}
+                            {localizeBookingValue(booking.date, isEn)} ·{" "}
+                            {localizeBookingValue(booking.time, isEn)}
                           </span>
                         </div>
                       </td>
@@ -461,10 +516,13 @@ export default function DashboardOverview({
                             <span
                               className={`w-1.5 h-1.5 rounded-full ${meta.dotClass}`}
                             />
-                            {meta.label}
+                            {isEn ? meta.en : meta.ar}
                           </span>
                           <select
-                            aria-label={`تغيير حالة الحجز ${booking.id}`}
+                            aria-label={pick(
+                              `تغيير حالة الحجز ${booking.id}`,
+                              `Update status for ${booking.id}`,
+                            )}
                             value={booking.status}
                             onChange={(e) =>
                               handleStatusChange(
@@ -475,25 +533,25 @@ export default function DashboardOverview({
                             className="rounded-lg border border-onyx-border bg-onyx-bg px-2 py-1 text-xs text-onyx-muted hover:border-onyx-icon/50 focus:outline-none focus:border-onyx-icon cursor-pointer"
                           >
                             <option value="pending" className="bg-onyx-surface">
-                              معلق
+                              {pick("معلق", "Pending")}
                             </option>
                             <option
                               value="confirmed"
                               className="bg-onyx-surface"
                             >
-                              مؤكد
+                              {pick("مؤكد", "Confirmed")}
                             </option>
                             <option
                               value="in_progress"
                               className="bg-onyx-surface"
                             >
-                              قيد التنفيذ
+                              {pick("قيد التنفيذ", "In Progress")}
                             </option>
                             <option
                               value="completed"
                               className="bg-onyx-surface"
                             >
-                              مكتمل
+                              {pick("مكتمل", "Completed")}
                             </option>
                           </select>
                         </div>
@@ -524,29 +582,35 @@ export default function DashboardOverview({
                 </span>
                 <div>
                   <h3 className="text-base font-bold text-onyx-text">
-                    {crew.name}
+                    {isEn ? crew.nameEn : crew.name}
                   </h3>
-                  <p className="text-xs text-onyx-muted">الفريق: {crew.lead}</p>
+                  <p className="text-xs text-onyx-muted">
+                    {pick(`الفريق: ${crew.lead}`, `Crew: ${crew.leadEn}`)}
+                  </p>
                 </div>
               </div>
 
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border border-onyx-icon/30 bg-onyx-icon/10 text-onyx-icon">
                 <span className="w-1.5 h-1.5 rounded-full bg-onyx-icon animate-pulse" />
-                {crew.status}
+                {isEn ? crew.statusEn : crew.status}
               </span>
             </div>
 
             <div className="flex flex-col gap-1.5 text-sm">
-              <p className="font-semibold text-onyx-text">{crew.currentJob}</p>
+              <p className="font-semibold text-onyx-text">
+                {isEn ? crew.currentJobEn : crew.currentJob}
+              </p>
               <p className="inline-flex items-center gap-1.5 text-xs text-onyx-muted">
                 <MapPin className="w-3.5 h-3.5 text-onyx-icon" />
-                {crew.city}
+                {isEn ? crew.cityEn : crew.city}
               </p>
             </div>
 
             <div className="space-y-1.5 pt-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-onyx-muted">تقدّم المهمة</span>
+                <span className="text-onyx-muted">
+                  {pick("تقدّم المهمة", "Job Progress")}
+                </span>
                 <span className="font-bold tabular-nums text-onyx-icon">
                   {crew.progress}%
                 </span>

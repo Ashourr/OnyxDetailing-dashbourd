@@ -19,6 +19,7 @@ import {
   useDashboardContent,
   type ReviewInput,
 } from "@/components/providers/DashboardContentProvider";
+import { useLocale } from "@/components/providers/LocaleProvider";
 import type { ReviewItem } from "@/data/reviews";
 import ReviewDetailModal from "./ReviewDetailModal";
 import ReviewFormModal from "./ReviewFormModal";
@@ -31,11 +32,11 @@ interface ReviewsManagerProps {
 
 type StarFilter = "all" | "5" | "4" | "low";
 
-const STAR_TABS: { key: StarFilter; label: string }[] = [
-  { key: "all", label: "الكل" },
-  { key: "5", label: "5 نجوم" },
-  { key: "4", label: "4 نجوم" },
-  { key: "low", label: "3 نجوم فأقل" },
+const STAR_TABS: { key: StarFilter; ar: string; en: string }[] = [
+  { key: "all", ar: "الكل", en: "All" },
+  { key: "5", ar: "5 نجوم", en: "5 Stars" },
+  { key: "4", ar: "4 نجوم", en: "4 Stars" },
+  { key: "low", ar: "3 نجوم فأقل", en: "3 Stars & Below" },
 ];
 
 export default function ReviewsManager({
@@ -45,6 +46,7 @@ export default function ReviewsManager({
 }: ReviewsManagerProps) {
   const { reviews, addReview, unapproveReview, deleteReview } =
     useDashboardContent();
+  const { pick } = useLocale();
 
   const [starFilter, setStarFilter] = useState<StarFilter>("all");
   const [formOpen, setFormOpen] = useState(false);
@@ -101,14 +103,25 @@ export default function ReviewsManager({
     addReview(input);
     showToast(
       input.status === "approved"
-        ? `تمت إضافة ونشر تقييم "${input.name}" بنجاح.`
-        : `تمت إضافة تقييم "${input.name}" إلى طلبات المراجعة.`,
+        ? pick(
+            `تمت إضافة ونشر تقييم "${input.name}" بنجاح.`,
+            `Added and published review by "${input.name}".`,
+          )
+        : pick(
+            `تمت إضافة تقييم "${input.name}" إلى طلبات المراجعة.`,
+            `Added review by "${input.name}" to pending queue.`,
+          ),
     );
   };
 
   const handleUnapprove = (item: ReviewItem) => {
     unapproveReview(item.id);
-    showToast(`تم إرجاع تقييم "${item.name}" إلى طلبات التقييمات.`);
+    showToast(
+      pick(
+        `تم إرجاع تقييم "${item.name}" إلى طلبات التقييمات.`,
+        `Moved "${item.name}"'s review back to pending queue.`,
+      ),
+    );
   };
 
   const confirmDelete = () => {
@@ -116,7 +129,7 @@ export default function ReviewsManager({
     const name = deletingItem.name;
     deleteReview(deletingItem.id);
     setDeletingItem(null);
-    showToast(`تم حذف تقييم "${name}".`);
+    showToast(pick(`تم حذف تقييم "${name}".`, `Deleted review by "${name}".`));
   };
 
   return (
@@ -150,14 +163,19 @@ export default function ReviewsManager({
           <div className="space-y-2">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold border border-onyx-icon/30 bg-onyx-icon/10 text-onyx-icon">
               <Star className="w-3.5 h-3.5 fill-current" />
-              التقييمات المعتمدة · Reviews ({approvedReviews.length})
+              {pick(
+                `التقييمات المعتمدة (${approvedReviews.length})`,
+                `Approved Reviews (${approvedReviews.length})`,
+              )}
             </span>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-onyx-text">
-              صفحة التقييمات (Reviews)
+              {pick("صفحة التقييمات", "Customer Reviews")}
             </h1>
             <p className="text-sm text-onyx-muted max-w-2xl">
-              جميع تقييمات العملاء المعتمدة والمنشورة في الموقع، مع إمكانية عرض
-              أي تقييم أو إرجاعه للمراجعة أو حذفه.
+              {pick(
+                "جميع تقييمات العملاء المعتمدة والمنشورة في الموقع، مع إمكانية عرض أي تقييم أو إرجاعه للمراجعة أو حذفه.",
+                "All approved and published customer reviews, with options to inspect, unpublish, or delete.",
+              )}
             </p>
           </div>
 
@@ -167,7 +185,7 @@ export default function ReviewsManager({
               className="inline-flex items-center gap-2 h-11 px-4 rounded-xl text-xs sm:text-sm font-semibold border border-amber-500/35 bg-amber-500/10 text-amber-600 dark:text-amber-300 hover:bg-amber-500/20 transition-all"
             >
               <MessageSquarePlus className="w-4 h-4" />
-              <span>طلبات التقييمات</span>
+              <span>{pick("طلبات التقييمات", "Review Requests")}</span>
               {pendingCount > 0 && (
                 <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-400 text-slate-950 tabular-nums">
                   {pendingCount}
@@ -181,7 +199,7 @@ export default function ReviewsManager({
               className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl text-sm font-semibold bg-onyx-primary text-onyx-primary-text shadow-[0_8px_22px_var(--onyx-glow)] hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              <span>إضافة تقييم</span>
+              <span>{pick("إضافة تقييم", "Add Review")}</span>
             </button>
           </div>
         </div>
@@ -189,13 +207,13 @@ export default function ReviewsManager({
 
       {/* KPI Summary Strip */}
       <section
-        aria-label="ملخص التقييمات"
+        aria-label={pick("ملخص التقييمات", "Reviews summary")}
         className="grid grid-cols-1 sm:grid-cols-3 gap-4 lg:gap-5"
       >
         <article className="onyx-card rounded-2xl p-5 flex items-center justify-between gap-4">
           <div>
             <p className="text-xs font-semibold text-onyx-muted">
-              التقييمات المنشورة
+              {pick("التقييمات المنشورة", "Published Reviews")}
             </p>
             <p className="text-2xl font-extrabold tabular-nums text-onyx-text mt-1">
               {approvedReviews.length}
@@ -209,7 +227,7 @@ export default function ReviewsManager({
         <article className="onyx-card rounded-2xl p-5 flex items-center justify-between gap-4">
           <div>
             <p className="text-xs font-semibold text-onyx-muted">
-              متوسط التقييم
+              {pick("متوسط التقييم", "Average Rating")}
             </p>
             <p className="text-2xl font-extrabold tabular-nums text-amber-400 mt-1">
               {avgRating} ★
@@ -226,7 +244,7 @@ export default function ReviewsManager({
         >
           <div>
             <p className="text-xs font-semibold text-onyx-muted">
-              بانتظار الموافقة
+              {pick("بانتظار الموافقة", "Pending Approval")}
             </p>
             <p className="text-2xl font-extrabold tabular-nums text-onyx-icon mt-1">
               {pendingCount}
@@ -252,23 +270,29 @@ export default function ReviewsManager({
                   : "border border-onyx-border bg-onyx-surface text-onyx-muted hover:text-onyx-text"
               }`}
             >
-              {tab.label}
+              {pick(tab.ar, tab.en)}
             </button>
           ))}
         </div>
         <span className="text-xs text-onyx-muted tabular-nums">
-          عرض {filteredReviews.length} من {approvedReviews.length} تقييم
+          {pick(
+            `عرض ${filteredReviews.length} من ${approvedReviews.length} تقييم`,
+            `Showing ${filteredReviews.length} of ${approvedReviews.length} reviews`,
+          )}
         </span>
       </div>
 
       {/* Approved Reviews Grid */}
       {filteredReviews.length === 0 ? (
         <section className="onyx-card rounded-3xl p-10 text-center text-sm text-onyx-muted">
-          لا توجد تقييمات معتمدة مطابقة للبحث أو الفلتر الحالي.
+          {pick(
+            "لا توجد تقييمات معتمدة مطابقة للبحث أو الفلتر الحالي.",
+            "No approved reviews match your search or filter.",
+          )}
         </section>
       ) : (
         <section
-          aria-label="التقييمات المعتمدة"
+          aria-label={pick("التقييمات المعتمدة", "Approved reviews")}
           className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"
         >
           {filteredReviews.map((item) => (
@@ -333,24 +357,24 @@ export default function ReviewsManager({
                   className="flex-1 inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-xl text-xs font-semibold border border-onyx-border bg-onyx-bg text-onyx-text hover:border-onyx-icon/50 hover:text-onyx-icon transition-all cursor-pointer"
                 >
                   <Eye className="w-3.5 h-3.5" />
-                  <span>عرض</span>
+                  <span>{pick("عرض", "View")}</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => handleUnapprove(item)}
-                  title="إرجاع للمراجعة"
+                  title={pick("إرجاع للمراجعة", "Move back to pending")}
                   className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-xl text-xs font-semibold border border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-300 hover:bg-amber-500/20 transition-all cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
-                  <span>إخفاء</span>
+                  <span>{pick("إخفاء", "Hide")}</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setDeletingItem(item)}
-                  aria-label={`حذف تقييم ${item.name}`}
-                  title="حذف"
+                  aria-label={pick(`حذف تقييم ${item.name}`, `Delete review by ${item.name}`)}
+                  title={pick("حذف", "Delete")}
                   className="w-9 h-9 inline-flex items-center justify-center rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-500 dark:text-rose-400 hover:bg-rose-500/20 transition-all cursor-pointer shrink-0"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -397,14 +421,14 @@ export default function ReviewsManager({
                   id="delete-review-title"
                   className="text-base font-bold text-onyx-text"
                 >
-                  تأكيد حذف التقييم
+                  {pick("تأكيد حذف التقييم", "Confirm Delete Review")}
                 </h2>
               </div>
 
               <button
                 type="button"
                 onClick={() => setDeletingItem(null)}
-                aria-label="إغلاق"
+                aria-label={pick("إغلاق", "Close")}
                 className="w-8 h-8 rounded-lg border border-onyx-border bg-onyx-bg flex items-center justify-center text-onyx-muted hover:text-onyx-text cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -413,11 +437,11 @@ export default function ReviewsManager({
 
             <div className="p-6 space-y-5">
               <p className="text-sm text-onyx-muted leading-relaxed">
-                هل أنت متأكد من حذف تقييم{" "}
+                {pick("هل أنت متأكد من حذف تقييم", "Are you sure you want to delete review by")}{" "}
                 <strong className="text-onyx-text">
                   &quot;{deletingItem.name}&quot;
                 </strong>
-                ؟
+                {pick("؟", "?")}
               </p>
 
               <div className="flex items-center justify-end gap-2.5">
@@ -426,7 +450,7 @@ export default function ReviewsManager({
                   onClick={() => setDeletingItem(null)}
                   className="px-4 py-2.5 rounded-xl text-sm font-semibold border border-onyx-border bg-onyx-phone text-onyx-text hover:bg-onyx-elevated transition-colors cursor-pointer"
                 >
-                  إلغاء
+                  {pick("إلغاء", "Cancel")}
                 </button>
                 <button
                   type="button"
@@ -434,7 +458,7 @@ export default function ReviewsManager({
                   className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-500 transition-colors cursor-pointer"
                 >
                   <Trash2 className="w-4 h-4" />
-                  <span>تأكيد الحذف</span>
+                  <span>{pick("تأكيد الحذف", "Confirm Delete")}</span>
                 </button>
               </div>
             </div>

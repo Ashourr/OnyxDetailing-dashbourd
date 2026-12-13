@@ -7,6 +7,7 @@ import {
   useDashboardContent,
   type BookingInput,
 } from "@/components/providers/DashboardContentProvider";
+import { useLocale } from "@/components/providers/LocaleProvider";
 import {
   formatBookingDate,
   formatBookingTime,
@@ -40,12 +41,17 @@ export default function BookingFormModal({
 }: BookingFormModalProps) {
   const isEdit = Boolean(initialItem);
   const { services, siteSettings } = useDashboardContent();
+  const { isEn, pick } = useLocale();
 
   const serviceOptions = services.map((s) => ({
     label: s.title.ar,
+    labelEn: s.title.en,
     price: s.priceFrom,
   }));
-  const cityOptions = siteSettings.cities.map((c) => c.name.ar);
+  const cityOptions = siteSettings.cities.map((c) => ({
+    ar: c.name.ar,
+    en: c.name.en,
+  }));
 
   const todayIso = new Date().toISOString().slice(0, 10);
 
@@ -59,7 +65,7 @@ export default function BookingFormModal({
     initialItem?.service ?? serviceOptions[0]?.label ?? "تنظيف شامل",
   );
   const [city, setCity] = useState(
-    initialItem?.city ?? cityOptions[0] ?? "فينيكس",
+    initialItem?.city ?? cityOptions[0]?.ar ?? "فينيكس",
   );
   const [dateInput, setDateInput] = useState(todayIso);
   const [keepOriginalDate, setKeepOriginalDate] = useState(
@@ -88,7 +94,12 @@ export default function BookingFormModal({
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!customer.trim() || !phone.trim() || !vehicle.trim()) {
-      setFormError("يرجى إدخال اسم العميل ورقم الهاتف ونوع السيارة.");
+      setFormError(
+        pick(
+          "يرجى إدخال اسم العميل ورقم الهاتف ونوع السيارة.",
+          "Please fill in customer name, phone number, and vehicle.",
+        ),
+      );
       return;
     }
 
@@ -123,7 +134,6 @@ export default function BookingFormModal({
         onClick={(e) => e.stopPropagation()}
         className="onyx-card w-full max-w-2xl rounded-3xl overflow-hidden max-h-[82vh] flex flex-col"
       >
-        {/* Header */}
         <div className="px-6 py-3.5 border-b border-onyx-border flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5">
             <span className="w-8 h-8 rounded-xl bg-onyx-icon/15 border border-onyx-icon/30 flex items-center justify-center text-onyx-icon">
@@ -133,21 +143,25 @@ export default function BookingFormModal({
               id="booking-form-title"
               className="text-base font-bold text-onyx-text"
             >
-              {isEdit ? `تعديل الحجز ${initialItem?.id}` : "إضافة حجز جديد"}
+              {isEdit
+                ? pick(
+                    `تعديل الحجز ${initialItem?.id}`,
+                    `Edit Booking ${initialItem?.id}`,
+                  )
+                : pick("إضافة حجز جديد", "Add New Booking")}
             </h2>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            aria-label="إغلاق"
+            aria-label={pick("إغلاق", "Close")}
             className="w-8 h-8 rounded-lg border border-onyx-border bg-onyx-bg flex items-center justify-center text-onyx-muted hover:text-onyx-text cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Scrollable Body */}
         <div className="p-5 sm:p-6 space-y-4 overflow-y-auto min-h-0">
           {formError && (
             <div className="rounded-xl border border-rose-500/35 bg-rose-500/10 px-4 py-2 text-xs font-semibold text-rose-500 dark:text-rose-400">
@@ -155,11 +169,10 @@ export default function BookingFormModal({
             </div>
           )}
 
-          {/* Customer + Phone */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <label className="flex flex-col gap-1">
               <span className="text-xs font-semibold text-onyx-muted">
-                اسم العميل
+                {pick("اسم العميل", "Customer Name")}
               </span>
               <input
                 type="text"
@@ -169,14 +182,14 @@ export default function BookingFormModal({
                   setCustomer(e.target.value);
                   setFormError(null);
                 }}
-                placeholder="مثال: خالد محمود"
+                placeholder={pick("مثال: خالد محمود", "e.g. Jordan Rivera")}
                 className={fieldClass}
               />
             </label>
 
             <label className="flex flex-col gap-1">
               <span className="text-xs font-semibold text-onyx-muted">
-                رقم الهاتف
+                {pick("رقم الهاتف", "Phone Number")}
               </span>
               <input
                 type="tel"
@@ -193,11 +206,10 @@ export default function BookingFormModal({
             </label>
           </div>
 
-          {/* Vehicle + Day/Date + Time */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             <label className="flex flex-col gap-1">
               <span className="text-xs font-semibold text-onyx-muted">
-                نوع وموديل السيارة
+                {pick("نوع وموديل السيارة", "Vehicle")}
               </span>
               <input
                 type="text"
@@ -207,7 +219,7 @@ export default function BookingFormModal({
                   setVehicle(e.target.value);
                   setFormError(null);
                 }}
-                placeholder="مرسيدس E300 2023"
+                placeholder={pick("مرسيدس E300 2023", "2023 Mercedes E300")}
                 className={fieldClass}
               />
             </label>
@@ -215,7 +227,7 @@ export default function BookingFormModal({
             <label className="flex flex-col gap-1">
               <span className="inline-flex items-center gap-1 text-xs font-semibold text-onyx-muted">
                 <Calendar className="w-3.5 h-3.5 text-onyx-icon" />
-                <span>اليوم / التاريخ</span>
+                <span>{pick("اليوم / التاريخ", "Day / Date")}</span>
               </span>
               <input
                 type="date"
@@ -233,7 +245,7 @@ export default function BookingFormModal({
             <label className="flex flex-col gap-1">
               <span className="inline-flex items-center gap-1 text-xs font-semibold text-onyx-muted">
                 <Clock className="w-3.5 h-3.5 text-onyx-icon" />
-                <span>الساعة</span>
+                <span>{pick("الساعة", "Time")}</span>
               </span>
               <input
                 type="time"
@@ -246,11 +258,10 @@ export default function BookingFormModal({
             </label>
           </div>
 
-          {/* Service + Size + City */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             <label className="flex flex-col gap-1">
               <span className="text-xs font-semibold text-onyx-muted">
-                الخدمة
+                {pick("الخدمة", "Service")}
               </span>
               <select
                 value={service}
@@ -263,7 +274,7 @@ export default function BookingFormModal({
                     value={opt.label}
                     className="bg-onyx-surface"
                   >
-                    {opt.label}
+                    {isEn ? opt.labelEn : opt.label}
                   </option>
                 ))}
                 {!serviceOptions.some((o) => o.label === service) && (
@@ -276,7 +287,7 @@ export default function BookingFormModal({
 
             <label className="flex flex-col gap-1">
               <span className="text-xs font-semibold text-onyx-muted">
-                الحجم
+                {pick("الحجم", "Vehicle Size")}
               </span>
               <select
                 value={size}
@@ -286,20 +297,20 @@ export default function BookingFormModal({
                 className={fieldClass}
               >
                 <option value="سيدان" className="bg-onyx-surface">
-                  سيدان
+                  {pick("سيدان", "Sedan")}
                 </option>
                 <option value="SUV" className="bg-onyx-surface">
                   SUV
                 </option>
                 <option value="حجم كبير" className="bg-onyx-surface">
-                  حجم كبير
+                  {pick("حجم كبير", "Oversized")}
                 </option>
               </select>
             </label>
 
             <label className="flex flex-col gap-1">
               <span className="text-xs font-semibold text-onyx-muted">
-                المدينة
+                {pick("المدينة", "City")}
               </span>
               <select
                 value={city}
@@ -307,11 +318,11 @@ export default function BookingFormModal({
                 className={fieldClass}
               >
                 {cityOptions.map((c) => (
-                  <option key={c} value={c} className="bg-onyx-surface">
-                    {c}
+                  <option key={c.ar} value={c.ar} className="bg-onyx-surface">
+                    {isEn ? c.en : c.ar}
                   </option>
                 ))}
-                {!cityOptions.includes(city) && (
+                {!cityOptions.some((c) => c.ar === city) && (
                   <option value={city} className="bg-onyx-surface">
                     {city}
                   </option>
@@ -320,10 +331,9 @@ export default function BookingFormModal({
             </label>
           </div>
 
-          {/* Status (Full Width) */}
           <label className="flex flex-col gap-1">
             <span className="text-xs font-semibold text-onyx-muted">
-              حالة الحجز
+              {pick("حالة الحجز", "Booking Status")}
             </span>
             <select
               value={status}
@@ -331,25 +341,26 @@ export default function BookingFormModal({
               className={fieldClass}
             >
               <option value="pending" className="bg-onyx-surface">
-                معلق
+                {pick("معلق", "Pending")}
               </option>
               <option value="confirmed" className="bg-onyx-surface">
-                مؤكد
+                {pick("مؤكد", "Confirmed")}
               </option>
               <option value="in_progress" className="bg-onyx-surface">
-                قيد التنفيذ
+                {pick("قيد التنفيذ", "In Progress")}
               </option>
               <option value="completed" className="bg-onyx-surface">
-                مكتمل
+                {pick("مكتمل", "Completed")}
               </option>
             </select>
           </label>
         </div>
 
-        {/* Sticky Footer */}
         <div className="px-6 py-3.5 border-t border-onyx-border flex items-center justify-between gap-3 shrink-0 bg-onyx-surface">
           <div>
-            <p className="text-[11px] text-onyx-muted">التكلفة النهائية</p>
+            <p className="text-[11px] text-onyx-muted">
+              {pick("التكلفة النهائية", "Estimated Total")}
+            </p>
             <p className="text-lg font-extrabold tabular-nums text-onyx-icon">
               ${effectivePrice}
             </p>
@@ -361,13 +372,15 @@ export default function BookingFormModal({
               onClick={onClose}
               className="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-onyx-border bg-onyx-phone text-onyx-text hover:bg-onyx-elevated transition-colors cursor-pointer"
             >
-              إلغاء
+              {pick("إلغاء", "Cancel")}
             </button>
             <button
               type="submit"
               className="px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-onyx-primary text-onyx-primary-text shadow-[0_6px_18px_var(--onyx-glow)] hover:opacity-95 transition-opacity cursor-pointer"
             >
-              {isEdit ? "حفظ التعديلات" : "تأكيد الإضافة"}
+              {isEdit
+                ? pick("حفظ التعديلات", "Save Changes")
+                : pick("تأكيد الإضافة", "Confirm Booking")}
             </button>
           </div>
         </div>

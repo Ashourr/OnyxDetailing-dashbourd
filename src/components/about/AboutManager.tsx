@@ -27,6 +27,8 @@ import {
   ListChecks,
 } from "lucide-react";
 import { useDashboardContent } from "@/components/providers/DashboardContentProvider";
+import { useLocale } from "@/components/providers/LocaleProvider";
+import { localizeUpdatedAt } from "@/data/dashboard";
 import {
   STUDIO_IMAGE_PRESETS,
   type ContentLocale,
@@ -41,8 +43,16 @@ export default function AboutManager() {
   const { aboutContent, updateAboutContent, resetAboutContent } =
     useDashboardContent();
 
+  const { locale, isEn: isUiEn, pick } = useLocale();
   const [isEditing, setIsEditing] = useState(false);
-  const [activeLang, setActiveLang] = useState<ContentLocale>("ar");
+  const [langOverride, setLangOverride] = useState<{
+    base: ContentLocale;
+    lang: ContentLocale;
+  } | null>(null);
+  const activeLang: ContentLocale =
+    langOverride && langOverride.base === locale ? langOverride.lang : locale;
+  const setOverrideLang = (lang: ContentLocale) =>
+    setLangOverride({ base: locale, lang });
 
   const [image, setImage] = useState(aboutContent.image);
   const [title, setTitle] = useState<LocalizedText>({ ...aboutContent.title });
@@ -102,7 +112,9 @@ export default function AboutManager() {
     const file = e.target.files?.[0];
     if (!file) return;
     if (!file.type.startsWith("image/")) {
-      showToast("يرجى اختيار ملف صورة صالح.");
+      showToast(
+        pick("يرجى اختيار ملف صورة صالح.", "Please select a valid image file."),
+      );
       return;
     }
 
@@ -174,17 +186,23 @@ export default function AboutManager() {
     const cleanImage = image.trim() || "/images/why-onyx.webp";
 
     if (!cleanTitle.ar || !cleanDesc.ar || cleanFeatures.ar.length === 0) {
-      setActiveLang("ar");
+      setOverrideLang("ar");
       setFormError(
-        "يرجى إكمال العنوان والوصف وميزة واحدة على الأقل باللغة العربية.",
+        pick(
+          "يرجى إكمال العنوان والوصف وميزة واحدة على الأقل باللغة العربية.",
+          "Please fill in Arabic title, description, and at least one feature.",
+        ),
       );
       return;
     }
 
     if (!cleanTitle.en || !cleanDesc.en || cleanFeatures.en.length === 0) {
-      setActiveLang("en");
+      setOverrideLang("en");
       setFormError(
-        "يرجى إكمال العنوان والوصف وميزة واحدة على الأقل باللغة الإنجليزية أيضاً.",
+        pick(
+          "يرجى إكمال العنوان والوصف وميزة واحدة على الأقل باللغة الإنجليزية أيضاً.",
+          "Please fill in English title, description, and at least one feature.",
+        ),
       );
       return;
     }
@@ -197,14 +215,24 @@ export default function AboutManager() {
     });
     setFormError(null);
     setIsEditing(false);
-    showToast("تم حفظ تعديلات قسم (معلومات عنا) بنجاح.");
+    showToast(
+      pick(
+        "تم حفظ تعديلات قسم (معلومات عنا) بنجاح.",
+        "About Us section changes saved successfully.",
+      ),
+    );
   };
 
   const handleReset = () => {
     resetAboutContent();
     setIsEditing(false);
     setFormError(null);
-    showToast("تمت استعادة البيانات الافتراضية لقسم (معلومات عنا).");
+    showToast(
+      pick(
+        "تمت استعادة البيانات الافتراضية لقسم (معلومات عنا).",
+        "About Us default content restored.",
+      ),
+    );
   };
 
   const isEn = activeLang === "en";
@@ -262,14 +290,16 @@ export default function AboutManager() {
           <div className="space-y-2">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold border border-onyx-icon/30 bg-onyx-icon/10 text-onyx-icon">
               <span className="w-2 h-2 rounded-full bg-onyx-icon animate-pulse" />
-              قسم معلومات عنا · عربي &amp; English
+              {pick("قسم معلومات عنا", "About Us Section")}
             </span>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-onyx-text">
-              إدارة معلومات عنا
+              {pick("إدارة معلومات عنا", "About Us Management")}
             </h1>
             <p className="text-sm text-onyx-muted max-w-2xl">
-              عرض وتعديل الصورة، العنوان، الوصف، وقائمة المميزات باللغتين العربية
-              والإنجليزية.
+              {pick(
+                "عرض وتعديل الصورة، العنوان، الوصف، وقائمة المميزات باللغتين العربية والإنجليزية.",
+                "View and edit the image, title, description, and feature highlights in Arabic and English.",
+              )}
             </p>
           </div>
 
@@ -282,7 +312,7 @@ export default function AboutManager() {
                   className="inline-flex items-center gap-2 h-11 px-4 rounded-xl text-xs sm:text-sm font-semibold border border-onyx-border bg-onyx-bg text-onyx-muted hover:text-onyx-text hover:border-onyx-icon/40 transition-all cursor-pointer"
                 >
                   <RotateCcw className="w-4 h-4" />
-                  <span>استعادة الافتراضي</span>
+                  <span>{pick("استعادة الافتراضي", "Reset Default")}</span>
                 </button>
                 <button
                   type="button"
@@ -290,7 +320,7 @@ export default function AboutManager() {
                   className="inline-flex items-center gap-2 h-11 px-5 rounded-xl text-xs sm:text-sm font-semibold bg-onyx-primary text-onyx-primary-text shadow-[0_8px_22px_var(--onyx-glow)] hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer"
                 >
                   <Pencil className="w-4 h-4" />
-                  <span>تعديل المحتوى</span>
+                  <span>{pick("تعديل المحتوى", "Edit Content")}</span>
                 </button>
               </>
             ) : (
@@ -300,7 +330,7 @@ export default function AboutManager() {
                 className="inline-flex items-center gap-2 h-11 px-4 rounded-xl text-xs sm:text-sm font-semibold border border-onyx-border bg-onyx-bg text-onyx-muted hover:text-onyx-text transition-all cursor-pointer"
               >
                 <X className="w-4 h-4" />
-                <span>إلغاء التعديل</span>
+                <span>{pick("إلغاء التعديل", "Cancel Editing")}</span>
               </button>
             )}
           </div>
@@ -326,12 +356,14 @@ export default function AboutManager() {
               </span>
               <div>
                 <h2 className="text-base font-bold text-onyx-text">
-                  {isEditing ? "معاينة مباشرة للتعديلات" : "المحتوى المعروض حالياً"}
+                  {isEditing
+                    ? pick("معاينة مباشرة للتعديلات", "Live Preview")
+                    : pick("المحتوى المعروض حالياً", "Current Published Content")}
                 </h2>
                 <p className="text-xs text-onyx-muted">
                   {isEn
-                    ? "عرض النسخة الإنجليزية (English)"
-                    : "عرض النسخة العربية"}
+                    ? pick("عرض النسخة الإنجليزية", "Viewing English version")
+                    : pick("عرض النسخة العربية", "Viewing Arabic version")}
                 </p>
               </div>
             </div>
@@ -340,31 +372,31 @@ export default function AboutManager() {
               <div className="inline-flex p-1 rounded-xl border border-onyx-border bg-onyx-bg">
                 <button
                   type="button"
-                  onClick={() => setActiveLang("ar")}
+                  onClick={() => setOverrideLang("ar")}
                   className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     activeLang === "ar"
                       ? "bg-onyx-primary text-onyx-primary-text shadow-sm"
                       : "text-onyx-muted hover:text-onyx-text"
                   }`}
                 >
-                  العربية
+                  {pick("عربي", "Arabic")}
                 </button>
                 <button
                   type="button"
-                  onClick={() => setActiveLang("en")}
+                  onClick={() => setOverrideLang("en")}
                   className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     activeLang === "en"
                       ? "bg-onyx-primary text-onyx-primary-text shadow-sm"
                       : "text-onyx-muted hover:text-onyx-text"
                   }`}
                 >
-                  English
+                  {pick("إنجليزي", "English")}
                 </button>
               </div>
 
               <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-onyx-border bg-onyx-bg text-onyx-muted">
                 <Clock className="w-3.5 h-3.5 text-onyx-icon" />
-                {aboutContent.updatedAt}
+                {localizeUpdatedAt(aboutContent.updatedAt, isUiEn)}
               </span>
             </div>
           </div>
@@ -381,7 +413,7 @@ export default function AboutManager() {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={activeImage}
-                    alt={activeTitle || "صورة معلومات عنا"}
+                    alt={activeTitle || pick("صورة معلومات عنا", "About Us image")}
                     onError={() => setImageError(true)}
                     className="w-full h-full object-cover"
                   />
@@ -389,7 +421,10 @@ export default function AboutManager() {
                   <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-onyx-muted p-6 text-center">
                     <ImageIcon className="w-10 h-10 opacity-40" />
                     <p className="text-xs">
-                      تعذر تحميل الصورة، تأكد من الرابط أو ارفع صورة أخرى
+                      {pick(
+                        "تعذر تحميل الصورة، تأكد من الرابط أو ارفع صورة أخرى",
+                        "Failed to load image. Check the URL or upload another photo.",
+                      )}
                     </p>
                   </div>
                 )}
@@ -397,7 +432,7 @@ export default function AboutManager() {
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
                 <span className="absolute bottom-3 start-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-black/60 text-white backdrop-blur-md border border-white/15">
                   <ImageIcon className="w-3.5 h-3.5 text-cyan-300" />
-                  صورة القسم
+                  {pick("صورة القسم", "Section Image")}
                 </span>
               </div>
             </div>
@@ -458,14 +493,14 @@ export default function AboutManager() {
               </div>
 
               {!isEditing && (
-                <div dir="rtl" className="pt-1">
+                <div className="pt-1">
                   <button
                     type="button"
                     onClick={startEditing}
                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-onyx-primary text-onyx-primary-text shadow-[0_8px_22px_var(--onyx-glow)] hover:opacity-95 transition-all cursor-pointer"
                   >
                     <Pencil className="w-4 h-4" />
-                    <span>تعديل بيانات معلومات عنا</span>
+                    <span>{pick("تعديل بيانات معلومات عنا", "Edit About Us")}</span>
                   </button>
                 </div>
               )}
@@ -483,10 +518,13 @@ export default function AboutManager() {
                 </span>
                 <div>
                   <h2 className="text-base font-bold text-onyx-text">
-                    تعديل بيانات معلومات عنا
+                    {pick("تعديل بيانات معلومات عنا", "Edit About Us")}
                   </h2>
                   <p className="text-xs text-onyx-muted">
-                    عدّل الصورة والنصوص والمميزات باللغتين ثم اضغط حفظ
+                    {pick(
+                      "عدّل الصورة والنصوص والمميزات باللغتين ثم اضغط حفظ",
+                      "Update image, copy, and feature highlights in both languages then save",
+                    )}
                   </p>
                 </div>
               </div>
@@ -495,7 +533,7 @@ export default function AboutManager() {
               <div className="inline-flex items-center gap-1 p-1 rounded-xl border border-onyx-border bg-onyx-bg">
                 <button
                   type="button"
-                  onClick={() => setActiveLang("ar")}
+                  onClick={() => setOverrideLang("ar")}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     activeLang === "ar"
                       ? "bg-onyx-primary text-onyx-primary-text shadow-sm"
@@ -507,11 +545,11 @@ export default function AboutManager() {
                       arComplete ? "bg-emerald-400" : "bg-amber-400"
                     }`}
                   />
-                  العربية (AR)
+                  {pick("عربي", "Arabic (AR)")}
                 </button>
                 <button
                   type="button"
-                  onClick={() => setActiveLang("en")}
+                  onClick={() => setOverrideLang("en")}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     activeLang === "en"
                       ? "bg-onyx-primary text-onyx-primary-text shadow-sm"
@@ -523,7 +561,7 @@ export default function AboutManager() {
                       enComplete ? "bg-emerald-400" : "bg-amber-400"
                     }`}
                   />
-                  English (EN)
+                  {pick("إنجليزي", "English (EN)")}
                 </button>
               </div>
             </div>
@@ -539,7 +577,7 @@ export default function AboutManager() {
               <div className="flex flex-col gap-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-onyx-muted">
-                    صورة القسم (مشتركة للغتين)
+                    {pick("صورة القسم (مشتركة للغتين)", "Section Image (Shared)")}
                   </span>
                   <button
                     type="button"
@@ -547,7 +585,7 @@ export default function AboutManager() {
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-onyx-icon/35 bg-onyx-icon/10 text-onyx-icon hover:bg-onyx-icon/20 transition-colors cursor-pointer"
                   >
                     <Upload className="w-3.5 h-3.5" />
-                    <span>رفع صورة من الجهاز</span>
+                    <span>{pick("رفع صورة من الجهاز", "Upload Image")}</span>
                   </button>
                   <input
                     ref={fileInputRef}
@@ -692,7 +730,7 @@ export default function AboutManager() {
                       className="inline-flex items-center gap-1 h-[42px] px-3.5 rounded-xl text-xs font-semibold border border-onyx-icon/40 bg-onyx-icon/15 text-onyx-icon hover:bg-onyx-icon/25 transition-colors cursor-pointer shrink-0"
                     >
                       <Plus className="w-3.5 h-3.5" />
-                      <span>إضافة</span>
+                      <span>{pick("إضافة", "Add")}</span>
                     </button>
                   </div>
 
@@ -712,13 +750,13 @@ export default function AboutManager() {
                           onChange={(e) =>
                             handleUpdateFeature(idx, e.target.value)
                           }
-                          aria-label={`الميزة رقم ${idx + 1}`}
+                          aria-label={pick(`الميزة رقم ${idx + 1}`, `Feature ${idx + 1}`)}
                           className="flex-1 bg-transparent text-xs sm:text-sm text-onyx-text outline-none min-w-0"
                         />
                         <button
                           type="button"
                           onClick={() => handleRemoveFeature(idx)}
-                          aria-label="حذف الميزة"
+                          aria-label={pick("حذف الميزة", "Remove feature")}
                           className="w-6 h-6 rounded-lg flex items-center justify-center text-onyx-muted hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer shrink-0"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -736,14 +774,14 @@ export default function AboutManager() {
                   onClick={cancelEditing}
                   className="px-4 py-2.5 rounded-xl text-sm font-semibold border border-onyx-border bg-onyx-phone text-onyx-text hover:bg-onyx-elevated transition-colors cursor-pointer"
                 >
-                  إلغاء
+                  {pick("إلغاء", "Cancel")}
                 </button>
                 <button
                   type="submit"
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-onyx-primary text-onyx-primary-text shadow-[0_8px_22px_var(--onyx-glow)] hover:opacity-95 transition-opacity cursor-pointer"
                 >
                   <Save className="w-4 h-4" />
-                  <span>حفظ التعديلات</span>
+                  <span>{pick("حفظ التعديلات", "Save Changes")}</span>
                 </button>
               </div>
             </form>

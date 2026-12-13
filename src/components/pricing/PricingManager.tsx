@@ -20,6 +20,7 @@ import {
   type PricingPackageInput,
   type PricingAddonInput,
 } from "@/components/providers/DashboardContentProvider";
+import { useLocale } from "@/components/providers/LocaleProvider";
 import type { ContentLocale } from "@/data/types";
 import type { PricingAddonItem, PricingPackageItem } from "@/data/pricing";
 import PricingPackageFormModal from "./PricingPackageFormModal";
@@ -54,7 +55,15 @@ export default function PricingManager({
     deletePricingAddon,
   } = useDashboardContent();
 
-  const [displayLang, setDisplayLang] = useState<ContentLocale>("ar");
+  const { locale, isRtl, pick } = useLocale();
+  const [langOverride, setLangOverride] = useState<{
+    base: ContentLocale;
+    lang: ContentLocale;
+  } | null>(null);
+  const displayLang: ContentLocale =
+    langOverride && langOverride.base === locale ? langOverride.lang : locale;
+  const setDisplayLang = (lang: ContentLocale) =>
+    setLangOverride({ base: locale, lang });
   const [vehicle, setVehicle] = useState<VehicleSize>("sedan");
 
   // Package modals state
@@ -118,10 +127,20 @@ export default function PricingManager({
   const handleSavePackage = (input: PricingPackageInput) => {
     if (activeEditingPkg) {
       updatePricingPackage(activeEditingPkg.id, input);
-      showToast(`تم تعديل باقة "${input.title.ar}" بنجاح.`);
+      showToast(
+        pick(
+          `تم تعديل باقة "${input.title.ar}" بنجاح.`,
+          `Updated package "${input.title.en}" successfully.`,
+        ),
+      );
     } else {
       addPricingPackage(input);
-      showToast(`تمت إضافة باقة "${input.title.ar}" بنجاح.`);
+      showToast(
+        pick(
+          `تمت إضافة باقة "${input.title.ar}" بنجاح.`,
+          `Added package "${input.title.en}" successfully.`,
+        ),
+      );
     }
     setEditingPkg(null);
   };
@@ -129,10 +148,20 @@ export default function PricingManager({
   const handleSaveAddon = (input: PricingAddonInput) => {
     if (editingAddon) {
       updatePricingAddon(editingAddon.id, input);
-      showToast(`تم تعديل الإضافة "${input.label.ar}" بنجاح.`);
+      showToast(
+        pick(
+          `تم تعديل الإضافة "${input.label.ar}" بنجاح.`,
+          `Updated add-on "${input.label.en}" successfully.`,
+        ),
+      );
     } else {
       addPricingAddon(input);
-      showToast(`تمت إضافة "${input.label.ar}" بنجاح.`);
+      showToast(
+        pick(
+          `تمت إضافة "${input.label.ar}" بنجاح.`,
+          `Added "${input.label.en}" successfully.`,
+        ),
+      );
     }
     setEditingAddon(null);
   };
@@ -141,10 +170,20 @@ export default function PricingManager({
     if (!deleteTarget) return;
     if (deleteTarget.type === "package") {
       deletePricingPackage(deleteTarget.item.id);
-      showToast(`تم حذف باقة "${deleteTarget.item.title.ar}".`);
+      showToast(
+        pick(
+          `تم حذف باقة "${deleteTarget.item.title.ar}".`,
+          `Deleted package "${deleteTarget.item.title.en}".`,
+        ),
+      );
     } else {
       deletePricingAddon(deleteTarget.item.id);
-      showToast(`تم حذف الإضافة "${deleteTarget.item.label.ar}".`);
+      showToast(
+        pick(
+          `تم حذف الإضافة "${deleteTarget.item.label.ar}".`,
+          `Deleted add-on "${deleteTarget.item.label.en}".`,
+        ),
+      );
     }
     setDeleteTarget(null);
   };
@@ -183,14 +222,16 @@ export default function PricingManager({
           <div className="space-y-2">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold border border-onyx-icon/30 bg-onyx-icon/10 text-onyx-icon">
               <BadgeDollarSign className="w-3.5 h-3.5" />
-              الباقات والإضافات · عربي &amp; English
+              {pick("الباقات والإضافات", "Packages & Add-ons")}
             </span>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-onyx-text">
-              إدارة الأسعار والباقات
+              {pick("إدارة الأسعار والباقات", "Pricing & Packages")}
             </h1>
             <p className="text-sm text-onyx-muted max-w-2xl">
-              تحكم في باقات الأسعار حسب حجم السيارة (سيدان / SUV) والخدمات
-              الإضافية (Add-ons) باللغتين العربية والإنجليزية.
+              {pick(
+                "تحكم في باقات الأسعار حسب حجم السيارة (سيدان / SUV) والخدمات الإضافية (Add-ons) باللغتين العربية والإنجليزية.",
+                "Manage pricing tiers by vehicle size (Sedan / SUV) and optional add-ons in Arabic & English.",
+              )}
             </p>
           </div>
 
@@ -205,7 +246,7 @@ export default function PricingManager({
                     : "text-onyx-muted hover:text-onyx-text"
                 }`}
               >
-                عرض بالعربي
+                {pick("عربي", "Arabic")}
               </button>
               <button
                 type="button"
@@ -216,7 +257,7 @@ export default function PricingManager({
                     : "text-onyx-muted hover:text-onyx-text"
                 }`}
               >
-                English
+                {pick("إنجليزي", "English")}
               </button>
             </div>
 
@@ -229,21 +270,27 @@ export default function PricingManager({
               className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl text-sm font-semibold bg-onyx-primary text-onyx-primary-text shadow-[0_8px_22px_var(--onyx-glow)] hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              <span>إضافة باقة جديدة</span>
+              <span>{pick("إضافة باقة جديدة", "Add New Package")}</span>
             </button>
           </div>
         </div>
       </section>
 
       {/* ===== Section 1: Pricing Packages ===== */}
-      <section aria-label="باقات الأسعار" className="flex flex-col gap-5">
+      <section aria-label={pick("باقات الأسعار", "Pricing packages")} className="flex flex-col gap-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-lg sm:text-xl font-extrabold text-onyx-text">
-              الباقات الرئيسية ({pricingPackages.length})
+              {pick(
+                `الباقات الرئيسية (${pricingPackages.length})`,
+                `Main Packages (${pricingPackages.length})`,
+              )}
             </h2>
             <p className="text-xs sm:text-sm text-onyx-muted">
-              بدّل حجم السيارة لمعاينة الأسعار كما تظهر للعميل
+              {pick(
+                "بدّل حجم السيارة لمعاينة الأسعار كما تظهر للعميل",
+                "Toggle vehicle size to preview customer pricing",
+              )}
             </p>
           </div>
 
@@ -280,7 +327,7 @@ export default function PricingManager({
 
         {filteredPackages.length === 0 ? (
           <div className="onyx-card rounded-3xl p-10 text-center text-sm text-onyx-muted">
-            لا توجد باقات مطابقة للبحث الحالي.
+            {pick("لا توجد باقات مطابقة للبحث الحالي.", "No packages match your search.")}
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 lg:gap-6">
@@ -375,7 +422,7 @@ export default function PricingManager({
                       className="flex-1 inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-xl text-xs font-semibold border border-onyx-border bg-onyx-bg text-onyx-text hover:border-onyx-icon/50 hover:text-onyx-icon transition-all cursor-pointer"
                     >
                       <Eye className="w-3.5 h-3.5" />
-                      <span>عرض</span>
+                      <span>{pick("عرض", "View")}</span>
                     </button>
 
                     <button
@@ -387,7 +434,7 @@ export default function PricingManager({
                       className="flex-1 inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-xl text-xs font-semibold border border-onyx-icon/35 bg-onyx-icon/10 text-onyx-icon hover:bg-onyx-icon/20 transition-all cursor-pointer"
                     >
                       <Pencil className="w-3.5 h-3.5" />
-                      <span>تعديل</span>
+                      <span>{pick("تعديل", "Edit")}</span>
                     </button>
 
                     <button
@@ -395,8 +442,8 @@ export default function PricingManager({
                       onClick={() =>
                         setDeleteTarget({ type: "package", item: pkg })
                       }
-                      aria-label={`حذف باقة ${pkg.title.ar}`}
-                      title="حذف الباقة"
+                      aria-label={pick(`حذف باقة ${pkg.title.ar}`, `Delete package ${pkg.title.en}`)}
+                      title={pick("حذف الباقة", "Delete package")}
                       className="w-9 h-9 inline-flex items-center justify-center rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-500 dark:text-rose-400 hover:bg-rose-500/20 transition-all cursor-pointer shrink-0"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -410,14 +457,20 @@ export default function PricingManager({
       </section>
 
       {/* ===== Section 2: Add-ons ===== */}
-      <section aria-label="الخدمات الإضافية" className="flex flex-col gap-5">
+      <section aria-label={pick("الخدمات الإضافية", "Optional add-ons")} className="flex flex-col gap-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-lg sm:text-xl font-extrabold text-onyx-text">
-              الإضافات الاختيارية · Add-ons ({pricingAddons.length})
+              {pick(
+                `الإضافات الاختيارية (${pricingAddons.length})`,
+                `Optional Add-ons (${pricingAddons.length})`,
+              )}
             </h2>
             <p className="text-xs sm:text-sm text-onyx-muted">
-              خدمات إضافية يمكن للعميل إضافتها على أي باقة
+              {pick(
+                "خدمات إضافية يمكن للعميل إضافتها على أي باقة",
+                "Extra services customers can bolt onto any package",
+              )}
             </p>
           </div>
 
@@ -430,13 +483,16 @@ export default function PricingManager({
             className="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl text-xs sm:text-sm font-semibold border border-onyx-icon/40 bg-onyx-icon/15 text-onyx-icon hover:bg-onyx-icon/25 transition-colors cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            <span>إضافة خدمة إضافية</span>
+            <span>{pick("إضافة خدمة إضافية", "Add New Add-on")}</span>
           </button>
         </div>
 
         {filteredAddons.length === 0 ? (
           <div className="onyx-card rounded-3xl p-8 text-center text-sm text-onyx-muted">
-            لا توجد خدمات إضافية مطابقة للبحث الحالي.
+            {pick(
+              "لا توجد خدمات إضافية مطابقة للبحث الحالي.",
+              "No add-ons match your search.",
+            )}
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -452,16 +508,12 @@ export default function PricingManager({
                   <div className="min-w-0">
                     <h3
                       dir={isEn ? "ltr" : "rtl"}
-                      className="text-sm sm:text-base font-bold text-onyx-text truncate"
+                      className={`text-sm sm:text-base font-bold text-onyx-text leading-snug ${
+                        isRtl ? "text-right" : "text-left"
+                      }`}
                     >
                       {addon.label[displayLang]}
                     </h3>
-                    <p
-                      dir={isEn ? "rtl" : "ltr"}
-                      className="text-xs text-onyx-muted truncate"
-                    >
-                      {isEn ? addon.label.ar : addon.label.en}
-                    </p>
                   </div>
                 </div>
 
@@ -476,8 +528,8 @@ export default function PricingManager({
                       setEditingAddon(addon);
                       setAddonFormOpen(true);
                     }}
-                    aria-label={`تعديل ${addon.label.ar}`}
-                    title="تعديل"
+                    aria-label={pick(`تعديل ${addon.label.ar}`, `Edit ${addon.label.en}`)}
+                    title={pick("تعديل", "Edit")}
                     className="w-8 h-8 inline-flex items-center justify-center rounded-xl border border-onyx-border bg-onyx-bg text-onyx-muted hover:text-onyx-icon hover:border-onyx-icon/50 transition-colors cursor-pointer"
                   >
                     <Pencil className="w-3.5 h-3.5" />
@@ -488,8 +540,8 @@ export default function PricingManager({
                     onClick={() =>
                       setDeleteTarget({ type: "addon", item: addon })
                     }
-                    aria-label={`حذف ${addon.label.ar}`}
-                    title="حذف"
+                    aria-label={pick(`حذف ${addon.label.ar}`, `Delete ${addon.label.en}`)}
+                    title={pick("حذف", "Delete")}
                     className="w-8 h-8 inline-flex items-center justify-center rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-500 dark:text-rose-400 hover:bg-rose-500/20 transition-colors cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -560,15 +612,15 @@ export default function PricingManager({
                   className="text-base font-bold text-onyx-text"
                 >
                   {deleteTarget.type === "package"
-                    ? "تأكيد حذف الباقة"
-                    : "تأكيد حذف الخدمة الإضافية"}
+                    ? pick("تأكيد حذف الباقة", "Confirm Delete Package")
+                    : pick("تأكيد حذف الخدمة الإضافية", "Confirm Delete Add-on")}
                 </h2>
               </div>
 
               <button
                 type="button"
                 onClick={() => setDeleteTarget(null)}
-                aria-label="إغلاق"
+                aria-label={pick("إغلاق", "Close")}
                 className="w-8 h-8 rounded-lg border border-onyx-border bg-onyx-bg flex items-center justify-center text-onyx-muted hover:text-onyx-text cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -577,7 +629,10 @@ export default function PricingManager({
 
             <div className="p-6 space-y-5">
               <p className="text-sm text-onyx-muted leading-relaxed">
-                هل أنت متأكد من حذف{" "}
+                {pick(
+                  "هل أنت متأكد من حذف",
+                  "Are you sure you want to delete",
+                )}{" "}
                 <strong className="text-onyx-text">
                   &quot;
                   {deleteTarget.type === "package"
@@ -585,7 +640,7 @@ export default function PricingManager({
                     : `${deleteTarget.item.label.ar} / ${deleteTarget.item.label.en}`}
                   &quot;
                 </strong>
-                ؟
+                ?
               </p>
 
               <div className="flex items-center justify-end gap-2.5">
@@ -594,7 +649,7 @@ export default function PricingManager({
                   onClick={() => setDeleteTarget(null)}
                   className="px-4 py-2.5 rounded-xl text-sm font-semibold border border-onyx-border bg-onyx-phone text-onyx-text hover:bg-onyx-elevated transition-colors cursor-pointer"
                 >
-                  إلغاء
+                  {pick("إلغاء", "Cancel")}
                 </button>
                 <button
                   type="button"
@@ -602,7 +657,7 @@ export default function PricingManager({
                   className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-500 transition-colors cursor-pointer"
                 >
                   <Trash2 className="w-4 h-4" />
-                  <span>تأكيد الحذف</span>
+                  <span>{pick("تأكيد الحذف", "Confirm Delete")}</span>
                 </button>
               </div>
             </div>

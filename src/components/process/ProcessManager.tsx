@@ -15,6 +15,7 @@ import {
   useDashboardContent,
   type ProcessStepInput,
 } from "@/components/providers/DashboardContentProvider";
+import { useLocale } from "@/components/providers/LocaleProvider";
 import type { ContentLocale } from "@/data/types";
 import type { ProcessStepItem } from "@/data/process";
 import ProcessFormModal from "./ProcessFormModal";
@@ -34,7 +35,15 @@ export default function ProcessManager({
   const { processSteps, addProcessStep, updateProcessStep, deleteProcessStep } =
     useDashboardContent();
 
-  const [displayLang, setDisplayLang] = useState<ContentLocale>("ar");
+  const { locale, pick } = useLocale();
+  const [langOverride, setLangOverride] = useState<{
+    base: ContentLocale;
+    lang: ContentLocale;
+  } | null>(null);
+  const displayLang: ContentLocale =
+    langOverride && langOverride.base === locale ? langOverride.lang : locale;
+  const setOverrideLang = (lang: ContentLocale) =>
+    setLangOverride({ base: locale, lang });
   const [formOpen, setFormOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<ProcessStepItem | null>(null);
   const [viewingItem, setViewingItem] = useState<ProcessStepItem | null>(null);
@@ -80,20 +89,32 @@ export default function ProcessManager({
   const handleSave = (input: ProcessStepInput) => {
     if (activeEditingItem) {
       updateProcessStep(activeEditingItem.id, input);
-      showToast(`تم تعديل الخطوة ${input.number} بنجاح.`);
+      showToast(
+        pick(
+          `تم تعديل الخطوة ${input.number} بنجاح.`,
+          `Updated step ${input.number} successfully.`,
+        ),
+      );
     } else {
       addProcessStep(input);
-      showToast(`تمت إضافة الخطوة ${input.number} بنجاح.`);
+      showToast(
+        pick(
+          `تمت إضافة الخطوة ${input.number} بنجاح.`,
+          `Added step ${input.number} successfully.`,
+        ),
+      );
     }
     setEditingItem(null);
   };
 
   const confirmDelete = () => {
     if (!deletingItem) return;
-    const label = `${deletingItem.number} — ${deletingItem.title.ar}`;
+    const label = `${deletingItem.number} — ${deletingItem.title[locale]}`;
     deleteProcessStep(deletingItem.id);
     setDeletingItem(null);
-    showToast(`تم حذف الخطوة (${label}).`);
+    showToast(
+      pick(`تم حذف الخطوة (${label}).`, `Deleted step (${label}).`),
+    );
   };
 
   const isEn = displayLang === "en";
@@ -129,14 +150,19 @@ export default function ProcessManager({
           <div className="space-y-2">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold border border-onyx-icon/30 bg-onyx-icon/10 text-onyx-icon">
               <ListOrdered className="w-3.5 h-3.5" />
-              خطوات العمل · Process ({processSteps.length} خطوات)
+              {pick(
+                `خطوات العمل (${processSteps.length} خطوات)`,
+                `Process Steps (${processSteps.length})`,
+              )}
             </span>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-onyx-text">
-              إدارة خطوات العمل
+              {pick("إدارة خطوات العمل", "Process Steps Management")}
             </h1>
             <p className="text-sm text-onyx-muted max-w-2xl">
-              تحكم في خطوات العمل الظاهرة للعملاء — كل خطوة تحتوي على رقم +
-              عنوان + وصف باللغتين العربية والإنجليزية.
+              {pick(
+                "تحكم في خطوات العمل الظاهرة للعملاء — كل خطوة تحتوي على رقم + عنوان + وصف باللغتين العربية والإنجليزية.",
+                "Manage the steps shown to customers — each with step number, title, and description in AR & EN.",
+              )}
             </p>
           </div>
 
@@ -144,25 +170,25 @@ export default function ProcessManager({
             <div className="inline-flex p-1 rounded-xl border border-onyx-border bg-onyx-bg">
               <button
                 type="button"
-                onClick={() => setDisplayLang("ar")}
+                onClick={() => setOverrideLang("ar")}
                 className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   displayLang === "ar"
                     ? "bg-onyx-primary text-onyx-primary-text shadow-sm"
                     : "text-onyx-muted hover:text-onyx-text"
                 }`}
               >
-                عرض بالعربي
+                {pick("عربي", "Arabic")}
               </button>
               <button
                 type="button"
-                onClick={() => setDisplayLang("en")}
+                onClick={() => setOverrideLang("en")}
                 className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   displayLang === "en"
                     ? "bg-onyx-primary text-onyx-primary-text shadow-sm"
                     : "text-onyx-muted hover:text-onyx-text"
                 }`}
               >
-                English
+                {pick("إنجليزي", "English")}
               </button>
             </div>
 
@@ -175,7 +201,7 @@ export default function ProcessManager({
               className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl text-sm font-semibold bg-onyx-primary text-onyx-primary-text shadow-[0_8px_22px_var(--onyx-glow)] hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              <span>إضافة خطوة جديدة</span>
+              <span>{pick("إضافة خطوة جديدة", "Add New Step")}</span>
             </button>
           </div>
         </div>
@@ -184,11 +210,14 @@ export default function ProcessManager({
       {/* Steps Grid */}
       {filteredItems.length === 0 ? (
         <section className="onyx-card rounded-3xl p-10 text-center text-sm text-onyx-muted">
-          لا توجد خطوات مطابقة للبحث الحالي.
+          {pick(
+            "لا توجد خطوات مطابقة للبحث الحالي.",
+            "No process steps match your search.",
+          )}
         </section>
       ) : (
         <section
-          aria-label="خطوات العمل"
+          aria-label={pick("خطوات العمل", "Process steps")}
           className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5"
         >
           {filteredItems.map((step) => (
@@ -221,7 +250,7 @@ export default function ProcessManager({
                   className="flex-1 inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-xl text-xs font-semibold border border-onyx-border bg-onyx-bg text-onyx-text hover:border-onyx-icon/50 hover:text-onyx-icon transition-all cursor-pointer"
                 >
                   <Eye className="w-3.5 h-3.5" />
-                  <span>عرض</span>
+                  <span>{pick("عرض", "View")}</span>
                 </button>
 
                 <button
@@ -233,14 +262,14 @@ export default function ProcessManager({
                   className="flex-1 inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-xl text-xs font-semibold border border-onyx-icon/35 bg-onyx-icon/10 text-onyx-icon hover:bg-onyx-icon/20 transition-all cursor-pointer"
                 >
                   <Pencil className="w-3.5 h-3.5" />
-                  <span>تعديل</span>
+                  <span>{pick("تعديل", "Edit")}</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setDeletingItem(step)}
-                  aria-label={`حذف الخطوة ${step.number}`}
-                  title="حذف"
+                  aria-label={pick(`حذف الخطوة ${step.number}`, `Delete step ${step.number}`)}
+                  title={pick("حذف", "Delete")}
                   className="w-9 h-9 inline-flex items-center justify-center rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-500 dark:text-rose-400 hover:bg-rose-500/20 transition-all cursor-pointer shrink-0"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -294,14 +323,14 @@ export default function ProcessManager({
                   id="delete-step-title"
                   className="text-base font-bold text-onyx-text"
                 >
-                  تأكيد حذف الخطوة
+                  {pick("تأكيد حذف الخطوة", "Confirm Delete Step")}
                 </h2>
               </div>
 
               <button
                 type="button"
                 onClick={() => setDeletingItem(null)}
-                aria-label="إغلاق"
+                aria-label={pick("إغلاق", "Close")}
                 className="w-8 h-8 rounded-lg border border-onyx-border bg-onyx-bg flex items-center justify-center text-onyx-muted hover:text-onyx-text cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -310,11 +339,11 @@ export default function ProcessManager({
 
             <div className="p-6 space-y-5">
               <p className="text-sm text-onyx-muted leading-relaxed">
-                هل أنت متأكد من حذف الخطوة{" "}
+                {pick("هل أنت متأكد من حذف الخطوة", "Are you sure you want to delete step")}{" "}
                 <strong className="text-onyx-text">
-                  &quot;{deletingItem.number} — {deletingItem.title.ar}&quot;
+                  &quot;{deletingItem.number} — {deletingItem.title[locale]}&quot;
                 </strong>
-                ؟
+                ?
               </p>
 
               <div className="flex items-center justify-end gap-2.5">
@@ -323,7 +352,7 @@ export default function ProcessManager({
                   onClick={() => setDeletingItem(null)}
                   className="px-4 py-2.5 rounded-xl text-sm font-semibold border border-onyx-border bg-onyx-phone text-onyx-text hover:bg-onyx-elevated transition-colors cursor-pointer"
                 >
-                  إلغاء
+                  {pick("إلغاء", "Cancel")}
                 </button>
                 <button
                   type="button"
@@ -331,7 +360,7 @@ export default function ProcessManager({
                   className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-500 transition-colors cursor-pointer"
                 >
                   <Trash2 className="w-4 h-4" />
-                  <span>تأكيد الحذف</span>
+                  <span>{pick("تأكيد الحذف", "Confirm Delete")}</span>
                 </button>
               </div>
             </div>

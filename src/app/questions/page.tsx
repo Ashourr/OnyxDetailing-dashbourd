@@ -6,8 +6,11 @@ import QuestionsManager from "@/components/questions/QuestionsManager";
 export default function QuestionsPage() {
   return (
     <DashboardShell
-      searchPlaceholder="ابحث في الأسئلة أو الإجابات (عربي أو إنجليزي)..."
-      primaryActionLabel="إضافة سؤال"
+      searchPlaceholder={{
+        ar: "ابحث في الأسئلة أو الإجابات (عربي أو إنجليزي)...",
+        en: "Search questions or answers (Arabic or English)...",
+      }}
+      primaryActionLabel={{ ar: "إضافة سؤال", en: "Add Question" }}
     >
       {({ searchQuery, quickAddOpen, onCloseQuickAdd }) => (
         <QuestionsManager

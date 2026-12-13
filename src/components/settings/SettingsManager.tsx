@@ -30,10 +30,13 @@ import {
   Lock,
   Eye,
   EyeOff,
+  Languages,
 } from "lucide-react";
 import { useDashboardContent } from "@/components/providers/DashboardContentProvider";
 import { useTheme } from "@/components/providers/ThemeProvider";
 import { useAuth } from "@/components/providers/AuthProvider";
+import { useLocale } from "@/components/providers/LocaleProvider";
+import { localizeUpdatedAt } from "@/data/dashboard";
 import {
   INITIAL_SITE_SETTINGS,
   type ServiceCity,
@@ -57,6 +60,7 @@ export default function SettingsManager() {
     useDashboardContent();
   const { theme, setTheme } = useTheme();
   const { admin, updateAdminCredentials } = useAuth();
+  const { locale, isEn, isRtl, setLocale, pick } = useLocale();
 
   const [activeTab, setActiveTab] = useState<SettingsTab>("brand");
 
@@ -119,7 +123,12 @@ export default function SettingsManager() {
     const ar = newCityAr.trim();
     const en = newCityEn.trim();
     if (!ar || !en) {
-      setFormError("يرجى إدخال اسم المدينة بالعربية والإنجليزية معاً.");
+      setFormError(
+        pick(
+          "يرجى إدخال اسم المدينة بالعربية والإنجليزية معاً.",
+          "Please enter the city name in both Arabic and English.",
+        ),
+      );
       return;
     }
     const created: ServiceCity = {
@@ -141,7 +150,12 @@ export default function SettingsManager() {
 
   const handleSaveAccount = () => {
     if (newPassword && newPassword !== confirmPassword) {
-      setFormError("كلمة المرور الجديدة وتأكيدها غير متطابقتين.");
+      setFormError(
+        pick(
+          "كلمة المرور الجديدة وتأكيدها غير متطابقتين.",
+          "New password and confirmation do not match.",
+        ),
+      );
       return;
     }
 
@@ -153,7 +167,10 @@ export default function SettingsManager() {
     });
 
     if (!res.ok) {
-      setFormError(res.error ?? "تعذر تحديث بيانات الحساب.");
+      setFormError(
+        res.error ??
+          pick("تعذر تحديث بيانات الحساب.", "Unable to update account details."),
+      );
       return;
     }
 
@@ -161,7 +178,12 @@ export default function SettingsManager() {
     setNewPassword("");
     setConfirmPassword("");
     setFormError(null);
-    showToast("تم تحديث بيانات الدخول لحساب المدير بنجاح.");
+    showToast(
+      pick(
+        "تم تحديث بيانات الدخول لحساب المدير بنجاح.",
+        "Admin account credentials updated successfully.",
+      ),
+    );
   };
 
   const handleSubmit = (e: FormEvent) => {
@@ -178,7 +200,10 @@ export default function SettingsManager() {
     ) {
       setActiveTab("brand");
       setFormError(
-        "يرجى التأكد من ملء اسم العلامة (عربي وإنجليزي) ورقم الهاتف والبريد الإلكتروني.",
+        pick(
+          "يرجى التأكد من ملء اسم العلامة (عربي وإنجليزي) ورقم الهاتف والبريد الإلكتروني.",
+          "Please fill in the brand name (Arabic & English), phone number, and email.",
+        ),
       );
       return;
     }
@@ -203,7 +228,12 @@ export default function SettingsManager() {
       },
     });
     setFormError(null);
-    showToast("تم حفظ إعدادات الموقع ولوحة التحكم بنجاح.");
+    showToast(
+      pick(
+        "تم حفظ إعدادات الموقع ولوحة التحكم بنجاح.",
+        "Site and dashboard settings saved successfully.",
+      ),
+    );
   };
 
   const handleReset = () => {
@@ -229,7 +259,12 @@ export default function SettingsManager() {
     });
     setLogoError(false);
     setFormError(null);
-    showToast("تمت استعادة الإعدادات الافتراضية بنجاح.");
+    showToast(
+      pick(
+        "تمت استعادة الإعدادات الافتراضية بنجاح.",
+        "Default settings restored successfully.",
+      ),
+    );
   };
 
   return (
@@ -264,14 +299,17 @@ export default function SettingsManager() {
           <div className="space-y-2">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold border border-onyx-icon/30 bg-onyx-icon/10 text-onyx-icon">
               <Settings className="w-3.5 h-3.5" />
-              إعدادات الموقع والنظام · {siteSettings.updatedAt}
+              {pick("إعدادات الموقع والنظام", "Site & System Settings")} ·{" "}
+              {localizeUpdatedAt(siteSettings.updatedAt, isEn)}
             </span>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-onyx-text">
-              الإعدادات العامة
+              {pick("الإعدادات العامة", "General Settings")}
             </h1>
             <p className="text-sm text-onyx-muted max-w-2xl">
-              تحكم في بيانات العلامة التجارية، أرقام التواصل، ساعات العمل، مناطق
-              التغطية، وتفضيلات لوحة التحكم والموقع.
+              {pick(
+                "تحكم في بيانات العلامة التجارية، أرقام التواصل، ساعات العمل، مناطق التغطية، وتفضيلات لوحة التحكم والموقع.",
+                "Configure brand identity, contact details, working hours, service areas, admin credentials, and dashboard preferences.",
+              )}
             </p>
           </div>
 
@@ -282,7 +320,7 @@ export default function SettingsManager() {
               className="inline-flex items-center gap-2 h-11 px-4 rounded-xl text-xs sm:text-sm font-semibold border border-onyx-border bg-onyx-bg text-onyx-muted hover:text-onyx-text hover:border-onyx-icon/40 transition-all cursor-pointer"
             >
               <RotateCcw className="w-4 h-4" />
-              <span>استعادة الافتراضي</span>
+              <span>{pick("استعادة الافتراضي", "Reset Default")}</span>
             </button>
 
             <button
@@ -290,7 +328,7 @@ export default function SettingsManager() {
               className="inline-flex items-center gap-2 h-11 px-5 rounded-xl text-xs sm:text-sm font-semibold bg-onyx-primary text-onyx-primary-text shadow-[0_8px_22px_var(--onyx-glow)] hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer"
             >
               <Save className="w-4 h-4" />
-              <span>حفظ الإعدادات</span>
+              <span>{pick("حفظ الإعدادات", "Save Settings")}</span>
             </button>
           </div>
         </div>
@@ -316,7 +354,15 @@ export default function SettingsManager() {
               }`}
             >
               <Icon className="w-4 h-4" />
-              <span>{tab.label}</span>
+              <span>
+                {tab.key === "brand"
+                  ? pick("العلامة والتواصل", "Brand & Contact")
+                  : tab.key === "hours"
+                    ? pick("ساعات العمل والمناطق", "Hours & Areas")
+                    : tab.key === "account"
+                      ? pick("حساب المدير وكلمة المرور", "Admin Account")
+                      : pick("المظهر والتفضيلات", "Appearance & Preferences")}
+              </span>
             </button>
           );
         })}
@@ -335,10 +381,13 @@ export default function SettingsManager() {
           <section className="lg:col-span-5 onyx-card rounded-3xl p-6 flex flex-col gap-5">
             <div className="space-y-1">
               <h2 className="text-base font-bold text-onyx-text">
-                هوية العلامة التجارية
+                {pick("هوية العلامة التجارية", "Brand Identity")}
               </h2>
               <p className="text-xs text-onyx-muted">
-                الشعار واسم العلامة الظاهر في الشريط العلوي والفوتر
+                {pick(
+                  "الشعار واسم العلامة الظاهر في الشريط العلوي والفوتر",
+                  "Logo and brand name shown in the header and footer",
+                )}
               </p>
             </div>
 
@@ -349,7 +398,7 @@ export default function SettingsManager() {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={draft.logo}
-                    alt="شعار أونيكس"
+                    alt={pick("شعار أونيكس", "Onyx logo")}
                     onError={() => setLogoError(true)}
                     className="w-full h-full object-cover"
                   />
@@ -367,7 +416,7 @@ export default function SettingsManager() {
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-onyx-icon/35 bg-onyx-icon/10 text-onyx-icon hover:bg-onyx-icon/20 transition-colors cursor-pointer"
                 >
                   <Upload className="w-3.5 h-3.5" />
-                  <span>تغيير الشعار</span>
+                  <span>{pick("تغيير الشعار", "Change Logo")}</span>
                 </button>
                 <input
                   ref={fileInputRef}
@@ -392,7 +441,7 @@ export default function SettingsManager() {
 
             <label className="flex flex-col gap-1.5">
               <span className="text-xs font-semibold text-onyx-muted">
-                اسم العلامة (عربي)
+                {pick("اسم العلامة (عربي)", "Brand Name (Arabic)")}
               </span>
               <input
                 type="text"
@@ -410,7 +459,7 @@ export default function SettingsManager() {
 
             <label className="flex flex-col gap-1.5">
               <span className="text-xs font-semibold text-onyx-muted">
-                Brand Name (English)
+                {pick("اسم العلامة (إنجليزي)", "Brand Name (English)")}
               </span>
               <input
                 type="text"
@@ -431,11 +480,13 @@ export default function SettingsManager() {
           <section className="lg:col-span-7 onyx-card rounded-3xl p-6 flex flex-col gap-5">
             <div className="space-y-1">
               <h2 className="text-base font-bold text-onyx-text">
-                بيانات التواصل والفوتر
+                {pick("بيانات التواصل والفوتر", "Contact & Footer Details")}
               </h2>
               <p className="text-xs text-onyx-muted">
-                الأرقام والبريد والموقع الظاهر للعملاء في صفحة التواصل وأسفل
-                الموقع
+                {pick(
+                  "الأرقام والبريد والموقع الظاهر للعملاء في صفحة التواصل وأسفل الموقع",
+                  "Phone, email, and address shown to customers on the contact page and footer",
+                )}
               </p>
             </div>
 
@@ -443,7 +494,7 @@ export default function SettingsManager() {
               <label className="flex flex-col gap-1.5">
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-onyx-muted">
                   <Phone className="w-3.5 h-3.5 text-onyx-icon" />
-                  رقم الهاتف
+                  {pick("رقم الهاتف", "Phone")}
                 </span>
                 <input
                   type="text"
@@ -459,7 +510,7 @@ export default function SettingsManager() {
               <label className="flex flex-col gap-1.5">
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-onyx-muted">
                   <MessageCircle className="w-3.5 h-3.5 text-onyx-icon" />
-                  واتساب
+                  {pick("واتساب", "WhatsApp")}
                 </span>
                 <input
                   type="text"
@@ -475,7 +526,7 @@ export default function SettingsManager() {
               <label className="flex flex-col gap-1.5">
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-onyx-muted">
                   <Mail className="w-3.5 h-3.5 text-onyx-icon" />
-                  البريد الإلكتروني
+                  {pick("البريد الإلكتروني", "Email")}
                 </span>
                 <input
                   type="email"
@@ -493,7 +544,7 @@ export default function SettingsManager() {
               <label className="flex flex-col gap-1.5">
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-onyx-muted">
                   <MapPin className="w-3.5 h-3.5 text-onyx-icon" />
-                  العنوان / الموقع (عربي)
+                  {pick("العنوان / الموقع (عربي)", "Location (Arabic)")}
                 </span>
                 <input
                   type="text"
@@ -511,7 +562,7 @@ export default function SettingsManager() {
 
               <label className="flex flex-col gap-1.5">
                 <span className="text-xs font-semibold text-onyx-muted">
-                  Location (English)
+                  {pick("العنوان / الموقع (إنجليزي)", "Location (English)")}
                 </span>
                 <input
                   type="text"
@@ -531,7 +582,7 @@ export default function SettingsManager() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <label className="flex flex-col gap-1.5">
                 <span className="text-xs font-semibold text-onyx-muted">
-                  وصف الفوتر (عربي)
+                  {pick("وصف الفوتر (عربي)", "Footer Description (Arabic)")}
                 </span>
                 <textarea
                   rows={3}
@@ -552,7 +603,7 @@ export default function SettingsManager() {
 
               <label className="flex flex-col gap-1.5">
                 <span className="text-xs font-semibold text-onyx-muted">
-                  Footer Description (English)
+                  {pick("وصف الفوتر (إنجليزي)", "Footer Description (English)")}
                 </span>
                 <textarea
                   rows={3}
@@ -582,18 +633,21 @@ export default function SettingsManager() {
           <section className="lg:col-span-6 onyx-card rounded-3xl p-6 flex flex-col gap-4">
             <div className="space-y-1">
               <h2 className="text-base font-bold text-onyx-text">
-                ساعات العمل (عربي و English)
+                {pick("ساعات العمل (عربي و English)", "Working Hours (AR & EN)")}
               </h2>
               <p className="text-xs text-onyx-muted">
-                تظهر في صفحة التواصل والفوتر للعملاء
+                {pick(
+                  "تظهر في صفحة التواصل والفوتر للعملاء",
+                  "Displayed to customers on the contact page and footer",
+                )}
               </p>
             </div>
 
             {(
               [
-                { key: "weekdays", label: "أيام الأسبوع" },
-                { key: "saturday", label: "السبت" },
-                { key: "sunday", label: "الأحد" },
+                { key: "weekdays", ar: "أيام الأسبوع", en: "Weekdays" },
+                { key: "saturday", ar: "السبت", en: "Saturday" },
+                { key: "sunday", ar: "الأحد", en: "Sunday" },
               ] as const
             ).map((row) => (
               <div
@@ -601,7 +655,7 @@ export default function SettingsManager() {
                 className="rounded-2xl border border-onyx-border bg-onyx-bg/55 p-3.5 space-y-2.5"
               >
                 <span className="text-xs font-bold text-onyx-icon">
-                  {row.label}
+                  {pick(row.ar, row.en)}
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <input
@@ -620,7 +674,7 @@ export default function SettingsManager() {
                         },
                       }))
                     }
-                    placeholder="النص بالعربي"
+                    placeholder={pick("النص بالعربي", "Arabic text")}
                     className={fieldClass}
                   />
                   <input
@@ -652,10 +706,16 @@ export default function SettingsManager() {
             <div className="flex items-center justify-between gap-2">
               <div className="space-y-1">
                 <h2 className="text-base font-bold text-onyx-text">
-                  مناطق التغطية ({draft.cities.length} مدن)
+                  {pick(
+                    `مناطق التغطية (${draft.cities.length} مدن)`,
+                    `Service Areas (${draft.cities.length} cities)`,
+                  )}
                 </h2>
                 <p className="text-xs text-onyx-muted">
-                  المدن التي تغطيها وحدات أونيكس المتنقلة
+                  {pick(
+                    "المدن التي تغطيها وحدات أونيكس المتنقلة",
+                    "Cities covered by Onyx mobile detailing units",
+                  )}
                 </p>
               </div>
             </div>
@@ -667,7 +727,7 @@ export default function SettingsManager() {
                 dir="rtl"
                 value={newCityAr}
                 onChange={(e) => setNewCityAr(e.target.value)}
-                placeholder="اسم المدينة بالعربي..."
+                placeholder={pick("اسم المدينة بالعربي...", "City in Arabic...")}
                 className={`${fieldClass} sm:col-span-5`}
               />
               <input
@@ -684,7 +744,7 @@ export default function SettingsManager() {
                 className="sm:col-span-2 inline-flex items-center justify-center gap-1 h-[42px] px-3 rounded-xl text-xs font-semibold border border-onyx-icon/40 bg-onyx-icon/15 text-onyx-icon hover:bg-onyx-icon/25 transition-colors cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
-                <span>إضافة</span>
+                <span>{pick("إضافة", "Add")}</span>
               </button>
             </div>
 
@@ -698,21 +758,28 @@ export default function SettingsManager() {
                   <div className="flex items-center gap-2 min-w-0">
                     <MapPin className="w-3.5 h-3.5 text-onyx-icon shrink-0" />
                     <div className="min-w-0">
-                      <p className="text-xs sm:text-sm font-bold text-onyx-text truncate">
-                        {city.name.ar}
+                      <p
+                        dir={isEn ? "ltr" : "rtl"}
+                        className={`text-xs sm:text-sm font-bold text-onyx-text truncate ${
+                          isRtl ? "text-right" : "text-left"
+                        }`}
+                      >
+                        {city.name[locale]}
                       </p>
                       <p
-                        dir="ltr"
-                        className="text-[11px] text-onyx-muted truncate text-left"
+                        dir={isEn ? "rtl" : "ltr"}
+                        className={`text-[11px] text-onyx-muted truncate ${
+                          isRtl ? "text-right" : "text-left"
+                        }`}
                       >
-                        {city.name.en}
+                        {isEn ? city.name.ar : city.name.en}
                       </p>
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleRemoveCity(city.id)}
-                    aria-label={`حذف ${city.name.ar}`}
+                    aria-label={pick(`حذف ${city.name.ar}`, `Remove ${city.name.en}`)}
                     className="w-7 h-7 rounded-lg flex items-center justify-center text-onyx-muted hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer shrink-0"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -731,17 +798,20 @@ export default function SettingsManager() {
           <section className="lg:col-span-6 onyx-card rounded-3xl p-6 flex flex-col gap-5">
             <div className="space-y-1">
               <h2 className="text-base font-bold text-onyx-text">
-                بيانات حساب المدير
+                {pick("بيانات حساب المدير", "Admin Account Details")}
               </h2>
               <p className="text-xs text-onyx-muted">
-                الاسم والبريد الإلكتروني المستخدمين لتسجيل الدخول إلى لوحة التحكم
+                {pick(
+                  "الاسم والبريد الإلكتروني المستخدمين لتسجيل الدخول إلى لوحة التحكم",
+                  "Name and email address used to sign in to the dashboard",
+                )}
               </p>
             </div>
 
             <label className="flex flex-col gap-1.5">
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-onyx-muted">
                 <User className="w-3.5 h-3.5 text-onyx-icon" />
-                الاسم (يمكن الدخول به)
+                {pick("الاسم (يمكن الدخول به)", "Name (usable for login)")}
               </span>
               <input
                 type="text"
@@ -750,7 +820,7 @@ export default function SettingsManager() {
                   setAdminName(e.target.value);
                   setFormError(null);
                 }}
-                placeholder="مثال: مدير أونيكس"
+                placeholder={pick("مثال: مدير أونيكس", "e.g., Onyx Admin")}
                 className={fieldClass}
               />
             </label>
@@ -758,7 +828,10 @@ export default function SettingsManager() {
             <label className="flex flex-col gap-1.5">
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-onyx-muted">
                 <Mail className="w-3.5 h-3.5 text-onyx-icon" />
-                البريد الإلكتروني (يمكن الدخول به)
+                {pick(
+                  "البريد الإلكتروني (يمكن الدخول به)",
+                  "Email (usable for login)",
+                )}
               </span>
               <input
                 type="email"
@@ -779,10 +852,13 @@ export default function SettingsManager() {
             <div className="flex items-center justify-between gap-2">
               <div className="space-y-1">
                 <h2 className="text-base font-bold text-onyx-text">
-                  تغيير كلمة المرور
+                  {pick("تغيير كلمة المرور", "Change Password")}
                 </h2>
                 <p className="text-xs text-onyx-muted">
-                  اترك الحقول فارغة إذا كنت لا تريد تغيير كلمة المرور حالياً
+                  {pick(
+                    "اترك الحقول فارغة إذا كنت لا تريد تغيير كلمة المرور حالياً",
+                    "Leave blank if you do not want to change your password right now",
+                  )}
                 </p>
               </div>
 
@@ -794,12 +870,12 @@ export default function SettingsManager() {
                 {showPasswords ? (
                   <>
                     <EyeOff className="w-3.5 h-3.5" />
-                    <span>إخفاء</span>
+                    <span>{pick("إخفاء", "Hide")}</span>
                   </>
                 ) : (
                   <>
                     <Eye className="w-3.5 h-3.5" />
-                    <span>إظهار</span>
+                    <span>{pick("إظهار", "Show")}</span>
                   </>
                 )}
               </button>
@@ -808,7 +884,7 @@ export default function SettingsManager() {
             <label className="flex flex-col gap-1.5">
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-onyx-muted">
                 <Lock className="w-3.5 h-3.5 text-onyx-icon" />
-                كلمة المرور الحالية
+                {pick("كلمة المرور الحالية", "Current Password")}
               </span>
               <input
                 type={showPasswords ? "text" : "password"}
@@ -817,7 +893,10 @@ export default function SettingsManager() {
                   setCurrentPassword(e.target.value);
                   setFormError(null);
                 }}
-                placeholder="أدخل كلمة المرور الحالية..."
+                placeholder={pick(
+                  "أدخل كلمة المرور الحالية...",
+                  "Enter current password...",
+                )}
                 className={fieldClass}
               />
             </label>
@@ -825,7 +904,7 @@ export default function SettingsManager() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <label className="flex flex-col gap-1.5">
                 <span className="text-xs font-semibold text-onyx-muted">
-                  كلمة المرور الجديدة
+                  {pick("كلمة المرور الجديدة", "New Password")}
                 </span>
                 <input
                   type={showPasswords ? "text" : "password"}
@@ -834,14 +913,14 @@ export default function SettingsManager() {
                     setNewPassword(e.target.value);
                     setFormError(null);
                   }}
-                  placeholder="6 أحرف على الأقل"
+                  placeholder={pick("6 أحرف على الأقل", "At least 6 characters")}
                   className={fieldClass}
                 />
               </label>
 
               <label className="flex flex-col gap-1.5">
                 <span className="text-xs font-semibold text-onyx-muted">
-                  تأكيد كلمة المرور الجديدة
+                  {pick("تأكيد كلمة المرور الجديدة", "Confirm New Password")}
                 </span>
                 <input
                   type={showPasswords ? "text" : "password"}
@@ -850,7 +929,7 @@ export default function SettingsManager() {
                     setConfirmPassword(e.target.value);
                     setFormError(null);
                   }}
-                  placeholder="أعد كتابة كلمة المرور"
+                  placeholder={pick("أعد كتابة كلمة المرور", "Re-enter password")}
                   className={fieldClass}
                 />
               </label>
@@ -863,7 +942,7 @@ export default function SettingsManager() {
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-onyx-primary text-onyx-primary-text shadow-[0_8px_22px_var(--onyx-glow)] hover:opacity-95 transition-opacity cursor-pointer"
               >
                 <Save className="w-4 h-4" />
-                <span>حفظ بيانات الحساب</span>
+                <span>{pick("حفظ بيانات الحساب", "Save Account Details")}</span>
               </button>
             </div>
           </section>
@@ -873,18 +952,21 @@ export default function SettingsManager() {
       {/* ===== TAB 4: Appearance & Preferences ===== */}
       {activeTab === "preferences" && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Theme Switcher Card */}
-          <section className="lg:col-span-5 onyx-card rounded-3xl p-6 flex flex-col gap-4">
+          {/* Theme & Language Switcher Card */}
+          <section className="lg:col-span-5 onyx-card rounded-3xl p-6 flex flex-col gap-5">
             <div className="space-y-1">
               <h2 className="text-base font-bold text-onyx-text">
-                مظهر لوحة التحكم
+                {pick("مظهر ولغة لوحة التحكم", "Appearance & Language")}
               </h2>
               <p className="text-xs text-onyx-muted">
-                اختر الوضع المفضل لعرض لوحة التحكم فوراً
+                {pick(
+                  "اختر الوضع واللغة المفضلة لعرض لوحة التحكم فوراً",
+                  "Choose your preferred dashboard theme and interface language",
+                )}
               </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 pt-1">
+            <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={() => setTheme("dark")}
@@ -895,7 +977,9 @@ export default function SettingsManager() {
                 }`}
               >
                 <Moon className="w-6 h-6" />
-                <span className="text-sm font-bold">الوضع الليلي</span>
+                <span className="text-sm font-bold">
+                  {pick("الوضع الليلي", "Dark Mode")}
+                </span>
               </button>
 
               <button
@@ -908,8 +992,41 @@ export default function SettingsManager() {
                 }`}
               >
                 <Sun className="w-6 h-6" />
-                <span className="text-sm font-bold">الوضع النهاري</span>
+                <span className="text-sm font-bold">
+                  {pick("الوضع النهاري", "Light Mode")}
+                </span>
               </button>
+            </div>
+
+            <div className="pt-3 border-t border-onyx-border space-y-2.5">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-onyx-muted">
+                <Languages className="w-4 h-4 text-onyx-icon" />
+                {pick("لغة واجهة لوحة التحكم", "Dashboard Language")}
+              </span>
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => setLocale("ar")}
+                  className={`rounded-xl border py-2.5 px-3 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                    locale === "ar"
+                      ? "border-onyx-icon bg-onyx-icon/15 text-onyx-icon ring-2 ring-onyx-icon/25"
+                      : "border-onyx-border bg-onyx-bg text-onyx-muted hover:text-onyx-text"
+                  }`}
+                >
+                  العربية (RTL)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLocale("en")}
+                  className={`rounded-xl border py-2.5 px-3 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                    locale === "en"
+                      ? "border-onyx-icon bg-onyx-icon/15 text-onyx-icon ring-2 ring-onyx-icon/25"
+                      : "border-onyx-border bg-onyx-bg text-onyx-muted hover:text-onyx-text"
+                  }`}
+                >
+                  English (LTR)
+                </button>
+              </div>
             </div>
           </section>
 
@@ -917,10 +1034,13 @@ export default function SettingsManager() {
           <section className="lg:col-span-7 onyx-card rounded-3xl p-6 flex flex-col gap-4">
             <div className="space-y-1">
               <h2 className="text-base font-bold text-onyx-text">
-                تفضيلات التشغيل والموقع
+                {pick("تفضيلات التشغيل والموقع", "Operations & Site Preferences")}
               </h2>
               <p className="text-xs text-onyx-muted">
-                خيارات التحكم السريع في الحجوزات والتقييمات والتنبيهات
+                {pick(
+                  "خيارات التحكم السريع في الحجوزات والتقييمات والتنبيهات",
+                  "Quick toggles for bookings, review moderation, and notifications",
+                )}
               </p>
             </div>
 
@@ -929,26 +1049,42 @@ export default function SettingsManager() {
                 [
                   {
                     key: "acceptBookings",
-                    title: "استقبال الحجوزات أونلاين",
-                    desc: "السماح للعملاء بحجز المواعيد مباشرة من نموذج الحجز بالموقع",
+                    arTitle: "استقبال الحجوزات أونلاين",
+                    enTitle: "Accept Online Bookings",
+                    arDesc:
+                      "السماح للعملاء بحجز المواعيد مباشرة من نموذج الحجز بالموقع",
+                    enDesc:
+                      "Allow customers to schedule appointments directly through the website booking form",
                     danger: false,
                   },
                   {
                     key: "requireReviewApproval",
-                    title: "مراجعة التقييمات قبل النشر",
-                    desc: "تصل التقييمات الجديدة أولاً لصفحة (طلبات التقييمات) قبل عرضها بالموقع",
+                    arTitle: "مراجعة التقييمات قبل النشر",
+                    enTitle: "Approve Reviews Before Publishing",
+                    arDesc:
+                      "تصل التقييمات الجديدة أولاً لصفحة (طلبات التقييمات) قبل عرضها بالموقع",
+                    enDesc:
+                      "Route new reviews to the Review Requests queue before publishing them live",
                     danger: false,
                   },
                   {
                     key: "smsAlerts",
-                    title: "إشعارات الرسائل النصية (SMS)",
-                    desc: "إرسال تنبيهات تلقائية عند استلام حجز جديد أو تأكيد موعد",
+                    arTitle: "إشعارات الرسائل النصية (SMS)",
+                    enTitle: "SMS Notifications",
+                    arDesc:
+                      "إرسال تنبيهات تلقائية عند استلام حجز جديد أو تأكيد موعد",
+                    enDesc:
+                      "Send automatic alerts when a new booking is received or confirmed",
                     danger: false,
                   },
                   {
                     key: "maintenanceMode",
-                    title: "وضع الصيانة للموقع",
-                    desc: "إيقاف الموقع مؤقتاً للزوار مع إظهار رسالة صيانة",
+                    arTitle: "وضع الصيانة للموقع",
+                    enTitle: "Site Maintenance Mode",
+                    arDesc:
+                      "إيقاف الموقع مؤقتاً للزوار مع إظهار رسالة صيانة",
+                    enDesc:
+                      "Temporarily pause public website access and show a maintenance message",
                     danger: true,
                   },
                 ] as const
@@ -968,9 +1104,11 @@ export default function SettingsManager() {
                         {item.danger && (
                           <ShieldAlert className="w-4 h-4 text-rose-500" />
                         )}
-                        {item.title}
+                        {pick(item.arTitle, item.enTitle)}
                       </p>
-                      <p className="text-xs text-onyx-muted">{item.desc}</p>
+                      <p className="text-xs text-onyx-muted">
+                        {pick(item.arDesc, item.enDesc)}
+                      </p>
                     </div>
                     <input
                       type="checkbox"

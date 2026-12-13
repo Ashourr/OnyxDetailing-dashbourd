@@ -4,6 +4,7 @@ import { useState, useEffect, type FormEvent } from "react";
 import { ShieldCheck, X } from "lucide-react";
 import type { TrustTickerItem } from "@/data/trust-ticker";
 import type { TrustTickerInput } from "@/components/providers/DashboardContentProvider";
+import { useLocale } from "@/components/providers/LocaleProvider";
 import { TRUST_ICON_OPTIONS, TrustTickerIcon } from "./TrustTickerIcon";
 
 interface TrustTickerFormModalProps {
@@ -21,6 +22,7 @@ export default function TrustTickerFormModal({
   onSave,
 }: TrustTickerFormModalProps) {
   const isEdit = Boolean(initialItem);
+  const { pick } = useLocale();
   const [icon, setIcon] = useState(initialItem?.icon ?? "faShieldHalved");
   const [titleAr, setTitleAr] = useState(initialItem?.title.ar ?? "");
   const [titleEn, setTitleEn] = useState(initialItem?.title.en ?? "");
@@ -41,11 +43,21 @@ export default function TrustTickerFormModal({
     const cleanEn = titleEn.trim();
 
     if (!cleanIcon) {
-      setFormError("يرجى إدخال اسم الأيقونة أو اختيار واحدة من القائمة.");
+      setFormError(
+        pick(
+          "يرجى إدخال اسم الأيقونة أو اختيار واحدة من القائمة.",
+          "Please enter an icon name or pick one below.",
+        ),
+      );
       return;
     }
     if (!cleanAr || !cleanEn) {
-      setFormError("يرجى إدخال العنوان باللغتين العربية والإنجليزية.");
+      setFormError(
+        pick(
+          "يرجى إدخال العنوان باللغتين العربية والإنجليزية.",
+          "Please enter the title in both Arabic and English.",
+        ),
+      );
       return;
     }
 
@@ -78,14 +90,16 @@ export default function TrustTickerFormModal({
               id="trust-form-title"
               className="text-base font-bold text-onyx-text"
             >
-              {isEdit ? "تعديل عنصر شريط الثقة" : "إضافة عنصر جديد لشريط الثقة"}
+              {isEdit
+                ? pick("تعديل عنصر شريط الثقة", "Edit Trust Ticker Item")
+                : pick("إضافة عنصر جديد لشريط الثقة", "Add Trust Ticker Item")}
             </h2>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            aria-label="إغلاق"
+            aria-label={pick("إغلاق", "Close")}
             className="w-8 h-8 rounded-lg border border-onyx-border bg-onyx-bg flex items-center justify-center text-onyx-muted hover:text-onyx-text cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -102,7 +116,7 @@ export default function TrustTickerFormModal({
           {/* Icon Name + Live Preview + Quick Picker */}
           <div className="space-y-2.5">
             <span className="text-xs font-semibold text-onyx-muted block">
-              اسم الأيقونة (Icon Name)
+              {pick("اسم الأيقونة", "Icon Name")}
             </span>
 
             <div className="flex items-center gap-2.5">
@@ -117,7 +131,7 @@ export default function TrustTickerFormModal({
                   setIcon(e.target.value);
                   setFormError(null);
                 }}
-                placeholder="مثال: faShieldHalved"
+                placeholder={pick("مثال: faShieldHalved", "e.g. faShieldHalved")}
                 className={`${fieldClass} font-mono text-xs sm:text-sm text-left`}
               />
             </div>
@@ -135,7 +149,7 @@ export default function TrustTickerFormModal({
                       setIcon(opt.name);
                       setFormError(null);
                     }}
-                    title={`${opt.label} (${opt.name})`}
+                    title={`${pick(opt.label, opt.labelEn)} (${opt.name})`}
                     className={`h-9 rounded-xl border flex items-center justify-center transition-all cursor-pointer ${
                       selected
                         ? "border-onyx-icon bg-onyx-icon/20 text-onyx-icon ring-2 ring-onyx-icon/25"
@@ -153,7 +167,7 @@ export default function TrustTickerFormModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <label className="flex flex-col gap-1.5">
               <span className="text-xs font-semibold text-onyx-muted">
-                العنوان (عربي)
+                {pick("العنوان (عربي)", "Title (Arabic)")}
               </span>
               <input
                 type="text"
@@ -163,14 +177,14 @@ export default function TrustTickerFormModal({
                   setTitleAr(e.target.value);
                   setFormError(null);
                 }}
-                placeholder="مثال: تأمين شامل"
+                placeholder={pick("مثال: تأمين شامل", "Enter Arabic title...")}
                 className={fieldClass}
               />
             </label>
 
             <label className="flex flex-col gap-1.5">
               <span className="text-xs font-semibold text-onyx-muted">
-                Title (English)
+                {pick("العنوان (إنجليزي)", "Title (English)")}
               </span>
               <input
                 type="text"
@@ -180,7 +194,7 @@ export default function TrustTickerFormModal({
                   setTitleEn(e.target.value);
                   setFormError(null);
                 }}
-                placeholder="e.g. Fully insured"
+                placeholder={pick("مثال: Fully insured", "e.g. Fully insured")}
                 className={fieldClass}
               />
             </label>
@@ -193,13 +207,15 @@ export default function TrustTickerFormModal({
             onClick={onClose}
             className="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-onyx-border bg-onyx-phone text-onyx-text hover:bg-onyx-elevated transition-colors cursor-pointer"
           >
-            إلغاء
+            {pick("إلغاء", "Cancel")}
           </button>
           <button
             type="submit"
             className="px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-onyx-primary text-onyx-primary-text shadow-[0_6px_18px_var(--onyx-glow)] hover:opacity-95 transition-opacity cursor-pointer"
           >
-            {isEdit ? "حفظ التعديلات" : "إضافة العنصر"}
+            {isEdit
+              ? pick("حفظ التعديلات", "Save Changes")
+              : pick("إضافة العنصر", "Add Item")}
           </button>
         </div>
       </form>

@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import type { ContentLocale } from "@/data/types";
 import type { GalleryItem } from "@/data/gallery";
+import { useLocale } from "@/components/providers/LocaleProvider";
 import BeforeAfterPreview from "./BeforeAfterPreview";
 
 interface GalleryDetailModalProps {
@@ -29,6 +30,7 @@ export default function GalleryDetailModal({
   onEdit,
   onDelete,
 }: GalleryDetailModalProps) {
+  const { pick } = useLocale();
   const [lang, setLang] = useState<ContentLocale>(defaultLocale);
   const [viewMode, setViewMode] = useState<"side" | "slider">("side");
 
@@ -67,7 +69,7 @@ export default function GalleryDetailModal({
               id="gallery-detail-title"
               className="text-base font-bold text-onyx-text"
             >
-              تفاصيل العمل
+              {pick("تفاصيل العمل", "Gallery Item Details")}
             </h2>
           </div>
 
@@ -77,7 +79,7 @@ export default function GalleryDetailModal({
               <button
                 type="button"
                 onClick={() => setViewMode("side")}
-                title="قبل وبعد جنباً إلى جنب"
+                title={pick("قبل وبعد جنباً إلى جنب", "Side-by-Side Before & After")}
                 className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
                   viewMode === "side"
                     ? "bg-onyx-elevated text-onyx-icon"
@@ -85,12 +87,14 @@ export default function GalleryDetailModal({
                 }`}
               >
                 <Columns2 className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">جنباً لجنب</span>
+                <span className="hidden sm:inline">
+                  {pick("جنباً لجنب", "Side-by-Side")}
+                </span>
               </button>
               <button
                 type="button"
                 onClick={() => setViewMode("slider")}
-                title="مقارنة بالسحب"
+                title={pick("مقارنة بالسحب", "Interactive Slider")}
                 className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
                   viewMode === "slider"
                     ? "bg-onyx-elevated text-onyx-icon"
@@ -98,7 +102,9 @@ export default function GalleryDetailModal({
                 }`}
               >
                 <SlidersHorizontal className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">مقارنة</span>
+                <span className="hidden sm:inline">
+                  {pick("مقارنة", "Slider")}
+                </span>
               </button>
             </div>
 
@@ -113,7 +119,7 @@ export default function GalleryDetailModal({
                     : "text-onyx-muted hover:text-onyx-text"
                 }`}
               >
-                عربي
+                {pick("عربي", "AR")}
               </button>
               <button
                 type="button"
@@ -124,14 +130,14 @@ export default function GalleryDetailModal({
                     : "text-onyx-muted hover:text-onyx-text"
                 }`}
               >
-                EN
+                {pick("إنجليزي", "EN")}
               </button>
             </div>
 
             <button
               type="button"
               onClick={onClose}
-              aria-label="إغلاق"
+              aria-label={pick("إغلاق", "Close")}
               className="w-8 h-8 rounded-lg border border-onyx-border bg-onyx-bg flex items-center justify-center text-onyx-muted hover:text-onyx-text cursor-pointer"
             >
               <X className="w-4 h-4" />
@@ -148,7 +154,7 @@ export default function GalleryDetailModal({
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={item.beforeImage}
-                  alt={`${item.title[lang]} - قبل`}
+                  alt={`${item.title[lang]} - ${isEn ? "Before" : "قبل"}`}
                   className="w-full h-full object-cover"
                 />
                 <span className="absolute top-2.5 start-2.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-black/70 text-white border border-white/15 backdrop-blur-md">
@@ -160,7 +166,7 @@ export default function GalleryDetailModal({
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={item.afterImage}
-                  alt={`${item.title[lang]} - بعد`}
+                  alt={`${item.title[lang]} - ${isEn ? "After" : "بعد"}`}
                   className="w-full h-full object-cover"
                 />
                 <span className="absolute top-2.5 start-2.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-onyx-primary/90 text-onyx-primary-text border border-white/15 backdrop-blur-md">
@@ -216,7 +222,7 @@ export default function GalleryDetailModal({
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-rose-500/35 bg-rose-500/10 text-rose-500 dark:text-rose-400 hover:bg-rose-500/20 transition-colors cursor-pointer"
           >
             <Trash2 className="w-3.5 h-3.5" />
-            <span>حذف</span>
+            <span>{pick("حذف", "Delete")}</span>
           </button>
 
           <div className="flex items-center gap-2">
@@ -225,7 +231,7 @@ export default function GalleryDetailModal({
               onClick={onClose}
               className="px-4 py-2 rounded-xl text-xs font-semibold border border-onyx-border bg-onyx-phone text-onyx-text hover:bg-onyx-elevated transition-colors cursor-pointer"
             >
-              إغلاق
+              {pick("إغلاق", "Close")}
             </button>
             <button
               type="button"
@@ -236,7 +242,7 @@ export default function GalleryDetailModal({
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-onyx-primary text-onyx-primary-text shadow-[0_6px_18px_var(--onyx-glow)] hover:opacity-95 transition-opacity cursor-pointer"
             >
               <Pencil className="w-3.5 h-3.5" />
-              <span>تعديل</span>
+              <span>{pick("تعديل", "Edit")}</span>
             </button>
           </div>
         </div>

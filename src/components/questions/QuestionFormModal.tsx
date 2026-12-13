@@ -4,6 +4,7 @@ import { useState, useEffect, type FormEvent } from "react";
 import { HelpCircle, X } from "lucide-react";
 import type { QuestionItem } from "@/data/questions";
 import type { QuestionInput } from "@/components/providers/DashboardContentProvider";
+import { useLocale } from "@/components/providers/LocaleProvider";
 
 interface QuestionFormModalProps {
   initialItem: QuestionItem | null;
@@ -20,6 +21,7 @@ export default function QuestionFormModal({
   onSave,
 }: QuestionFormModalProps) {
   const isEdit = Boolean(initialItem);
+  const { pick } = useLocale();
 
   const [questionAr, setQuestionAr] = useState(initialItem?.question.ar ?? "");
   const [questionEn, setQuestionEn] = useState(initialItem?.question.en ?? "");
@@ -43,7 +45,12 @@ export default function QuestionFormModal({
     const aEn = answerEn.trim();
 
     if (!qAr || !qEn || !aAr || !aEn) {
-      setFormError("يرجى إدخال السؤال والإجابة باللغتين العربية والإنجليزية.");
+      setFormError(
+        pick(
+          "يرجى إدخال السؤال والإجابة باللغتين العربية والإنجليزية.",
+          "Please enter both question and answer in Arabic and English.",
+        ),
+      );
       return;
     }
 
@@ -76,14 +83,16 @@ export default function QuestionFormModal({
               id="question-form-title"
               className="text-base font-bold text-onyx-text"
             >
-              {isEdit ? "تعديل السؤال" : "إضافة سؤال جديد"}
+              {isEdit
+                ? pick("تعديل السؤال", "Edit Question")
+                : pick("إضافة سؤال جديد", "Add New Question")}
             </h2>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            aria-label="إغلاق"
+            aria-label={pick("إغلاق", "Close")}
             className="w-8 h-8 rounded-lg border border-onyx-border bg-onyx-bg flex items-center justify-center text-onyx-muted hover:text-onyx-text cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -101,7 +110,7 @@ export default function QuestionFormModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <label className="flex flex-col gap-1">
               <span className="text-xs font-semibold text-onyx-muted">
-                السؤال (عربي)
+                {pick("السؤال (عربي)", "Question (Arabic)")}
               </span>
               <input
                 type="text"
@@ -111,14 +120,17 @@ export default function QuestionFormModal({
                   setQuestionAr(e.target.value);
                   setFormError(null);
                 }}
-                placeholder="مثال: التنظيف بياخد وقت قد إيه؟"
+                placeholder={pick(
+                  "مثال: التنظيف بياخد وقت قد إيه؟",
+                  "e.g. التنظيف بياخد وقت قد إيه؟",
+                )}
                 className={fieldClass}
               />
             </label>
 
             <label className="flex flex-col gap-1">
               <span className="text-xs font-semibold text-onyx-muted">
-                Question (English)
+                {pick("السؤال (إنجليزي)", "Question (English)")}
               </span>
               <input
                 type="text"
@@ -138,7 +150,7 @@ export default function QuestionFormModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <label className="flex flex-col gap-1">
               <span className="text-xs font-semibold text-onyx-muted">
-                الإجابة (عربي)
+                {pick("الإجابة (عربي)", "Answer (Arabic)")}
               </span>
               <textarea
                 rows={4}
@@ -148,14 +160,17 @@ export default function QuestionFormModal({
                   setAnswerAr(e.target.value);
                   setFormError(null);
                 }}
-                placeholder="اكتب الإجابة الواضحة بالعربية..."
+                placeholder={pick(
+                  "اكتب الإجابة الواضحة بالعربية...",
+                  "Write a clear answer in Arabic...",
+                )}
                 className={`${fieldClass} resize-none leading-relaxed`}
               />
             </label>
 
             <label className="flex flex-col gap-1">
               <span className="text-xs font-semibold text-onyx-muted">
-                Answer (English)
+                {pick("الإجابة (إنجليزي)", "Answer (English)")}
               </span>
               <textarea
                 rows={4}
@@ -178,13 +193,15 @@ export default function QuestionFormModal({
             onClick={onClose}
             className="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-onyx-border bg-onyx-phone text-onyx-text hover:bg-onyx-elevated transition-colors cursor-pointer"
           >
-            إلغاء
+            {pick("إلغاء", "Cancel")}
           </button>
           <button
             type="submit"
             className="px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-onyx-primary text-onyx-primary-text shadow-[0_6px_18px_var(--onyx-glow)] hover:opacity-95 transition-opacity cursor-pointer"
           >
-            {isEdit ? "حفظ التعديلات" : "إضافة السؤال"}
+            {isEdit
+              ? pick("حفظ التعديلات", "Save Changes")
+              : pick("إضافة السؤال", "Add Question")}
           </button>
         </div>
       </form>

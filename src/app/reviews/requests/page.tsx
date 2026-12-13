@@ -6,7 +6,10 @@ import ReviewsRequestsManager from "@/components/reviews/ReviewsRequestsManager"
 export default function ReviewsRequestsPage() {
   return (
     <DashboardShell
-      searchPlaceholder="ابحث باسم العميل، السيارة، أو نص التقييم..."
+      searchPlaceholder={{
+        ar: "ابحث باسم العميل، السيارة، أو نص التقييم...",
+        en: "Search by customer name, vehicle, or review text...",
+      }}
       hidePrimaryAction
     >
       {({ searchQuery }) => (

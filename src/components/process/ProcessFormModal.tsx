@@ -4,6 +4,7 @@ import { useState, useEffect, type FormEvent } from "react";
 import { ListOrdered, X } from "lucide-react";
 import type { ProcessStepItem } from "@/data/process";
 import type { ProcessStepInput } from "@/components/providers/DashboardContentProvider";
+import { useLocale } from "@/components/providers/LocaleProvider";
 
 interface ProcessFormModalProps {
   initialItem: ProcessStepItem | null;
@@ -22,6 +23,7 @@ export default function ProcessFormModal({
   onSave,
 }: ProcessFormModalProps) {
   const isEdit = Boolean(initialItem);
+  const { pick } = useLocale();
 
   const [number, setNumber] = useState(initialItem?.number ?? nextNumber);
   const [titleAr, setTitleAr] = useState(initialItem?.title.ar ?? "");
@@ -47,11 +49,18 @@ export default function ProcessFormModal({
     const cleanDescEn = descEn.trim();
 
     if (!cleanNum) {
-      setFormError("يرجى إدخال رقم الخطوة (مثل 01).");
+      setFormError(
+        pick("يرجى إدخال رقم الخطوة (مثل 01).", "Please enter a step number (e.g. 01)."),
+      );
       return;
     }
     if (!cleanTitleAr || !cleanTitleEn || !cleanDescAr || !cleanDescEn) {
-      setFormError("يرجى إدخال العنوان والوصف باللغتين العربية والإنجليزية.");
+      setFormError(
+        pick(
+          "يرجى إدخال العنوان والوصف باللغتين العربية والإنجليزية.",
+          "Please enter title and description in both Arabic and English.",
+        ),
+      );
       return;
     }
 
@@ -85,14 +94,16 @@ export default function ProcessFormModal({
               id="process-form-title"
               className="text-base font-bold text-onyx-text"
             >
-              {isEdit ? "تعديل خطوة العمل" : "إضافة خطوة عمل جديدة"}
+              {isEdit
+                ? pick("تعديل خطوة العمل", "Edit Step")
+                : pick("إضافة خطوة عمل جديدة", "Add New Step")}
             </h2>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            aria-label="إغلاق"
+            aria-label={pick("إغلاق", "Close")}
             className="w-8 h-8 rounded-lg border border-onyx-border bg-onyx-bg flex items-center justify-center text-onyx-muted hover:text-onyx-text cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -109,7 +120,7 @@ export default function ProcessFormModal({
           {/* Step Number */}
           <label className="flex flex-col gap-1 max-w-[160px]">
             <span className="text-xs font-semibold text-onyx-muted">
-              رقم الخطوة
+              {pick("رقم الخطوة", "Step Number")}
             </span>
             <input
               type="text"
@@ -128,7 +139,7 @@ export default function ProcessFormModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <label className="flex flex-col gap-1">
               <span className="text-xs font-semibold text-onyx-muted">
-                العنوان (عربي)
+                {pick("العنوان (عربي)", "Title (Arabic)")}
               </span>
               <input
                 type="text"
@@ -138,14 +149,14 @@ export default function ProcessFormModal({
                   setTitleAr(e.target.value);
                   setFormError(null);
                 }}
-                placeholder="مثال: احجز أونلاين"
+                placeholder={pick("مثال: احجز أونلاين", "e.g. احجز أونلاين")}
                 className={fieldClass}
               />
             </label>
 
             <label className="flex flex-col gap-1">
               <span className="text-xs font-semibold text-onyx-muted">
-                Title (English)
+                {pick("العنوان (إنجليزي)", "Title (English)")}
               </span>
               <input
                 type="text"
@@ -165,7 +176,7 @@ export default function ProcessFormModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <label className="flex flex-col gap-1">
               <span className="text-xs font-semibold text-onyx-muted">
-                الوصف (عربي)
+                {pick("الوصف (عربي)", "Description (Arabic)")}
               </span>
               <textarea
                 rows={3}
@@ -175,14 +186,17 @@ export default function ProcessFormModal({
                   setDescAr(e.target.value);
                   setFormError(null);
                 }}
-                placeholder="اكتب شرح الخطوة بالعربية..."
+                placeholder={pick(
+                  "اكتب شرح الخطوة بالعربية...",
+                  "Write step description in Arabic...",
+                )}
                 className={`${fieldClass} resize-none leading-relaxed`}
               />
             </label>
 
             <label className="flex flex-col gap-1">
               <span className="text-xs font-semibold text-onyx-muted">
-                Description (English)
+                {pick("الوصف (إنجليزي)", "Description (English)")}
               </span>
               <textarea
                 rows={3}
@@ -205,13 +219,15 @@ export default function ProcessFormModal({
             onClick={onClose}
             className="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-onyx-border bg-onyx-phone text-onyx-text hover:bg-onyx-elevated transition-colors cursor-pointer"
           >
-            إلغاء
+            {pick("إلغاء", "Cancel")}
           </button>
           <button
             type="submit"
             className="px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-onyx-primary text-onyx-primary-text shadow-[0_6px_18px_var(--onyx-glow)] hover:opacity-95 transition-opacity cursor-pointer"
           >
-            {isEdit ? "حفظ التعديلات" : "إضافة الخطوة"}
+            {isEdit
+              ? pick("حفظ التعديلات", "Save Changes")
+              : pick("إضافة الخطوة", "Add Step")}
           </button>
         </div>
       </form>

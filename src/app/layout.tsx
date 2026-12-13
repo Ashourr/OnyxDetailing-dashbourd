@@ -3,6 +3,7 @@ import Script from "next/script";
 import { Cairo } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
+import { LocaleProvider } from "@/components/providers/LocaleProvider";
 import { AuthProvider } from "@/components/providers/AuthProvider";
 import { DashboardContentProvider } from "@/components/providers/DashboardContentProvider";
 
@@ -37,6 +38,10 @@ const themeInitScript = `
     var saved = localStorage.getItem('onyx-dashboard-theme');
     var theme = (saved === 'light' || saved === 'dark') ? saved : 'dark';
     document.documentElement.setAttribute('data-theme', theme);
+    var savedLocale = localStorage.getItem('onyx-dashboard-locale');
+    var locale = (savedLocale === 'en' || savedLocale === 'ar') ? savedLocale : 'ar';
+    document.documentElement.setAttribute('lang', locale);
+    document.documentElement.setAttribute('dir', locale === 'en' ? 'ltr' : 'rtl');
   } catch (e) {
     document.documentElement.setAttribute('data-theme', 'dark');
   }
@@ -64,9 +69,11 @@ export default function RootLayout({
           {themeInitScript}
         </Script>
         <ThemeProvider>
-          <AuthProvider>
-            <DashboardContentProvider>{children}</DashboardContentProvider>
-          </AuthProvider>
+          <LocaleProvider>
+            <AuthProvider>
+              <DashboardContentProvider>{children}</DashboardContentProvider>
+            </AuthProvider>
+          </LocaleProvider>
         </ThemeProvider>
       </body>
     </html>

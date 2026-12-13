@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import type { GalleryItem } from "@/data/gallery";
 import type { GalleryInput } from "@/components/providers/DashboardContentProvider";
+import { useLocale } from "@/components/providers/LocaleProvider";
 
 interface GalleryFormModalProps {
   initialItem: GalleryItem | null;
@@ -32,6 +33,7 @@ export default function GalleryFormModal({
   onSave,
 }: GalleryFormModalProps) {
   const isEdit = Boolean(initialItem);
+  const { pick } = useLocale();
 
   const [beforeImage, setBeforeImage] = useState(
     initialItem?.beforeImage ?? "/images/ba-mercedes-before.webp",
@@ -91,17 +93,32 @@ export default function GalleryFormModal({
     const cleanServiceEn = serviceEn.trim();
 
     if (!cleanBefore || !cleanAfter) {
-      setFormError("يرجى إضافة صورة (قبل) وصورة (بعد).");
+      setFormError(
+        pick(
+          "يرجى إضافة صورة (قبل) وصورة (بعد).",
+          "Please provide both Before and After images.",
+        ),
+      );
       return;
     }
 
     if (!cleanTitleAr || !cleanTitleEn) {
-      setFormError("يرجى إدخال العنوان باللغتين العربية والإنجليزية.");
+      setFormError(
+        pick(
+          "يرجى إدخال العنوان باللغتين العربية والإنجليزية.",
+          "Please enter the title in both Arabic and English.",
+        ),
+      );
       return;
     }
 
     if (!cleanServiceAr || !cleanServiceEn) {
-      setFormError("يرجى إدخال اسم الخدمة باللغتين العربية والإنجليزية.");
+      setFormError(
+        pick(
+          "يرجى إدخال اسم الخدمة باللغتين العربية والإنجليزية.",
+          "Please enter the service name in both Arabic and English.",
+        ),
+      );
       return;
     }
 
@@ -137,14 +154,16 @@ export default function GalleryFormModal({
               id="gallery-form-title"
               className="text-base font-bold text-onyx-text"
             >
-              {isEdit ? "تعديل عمل في المعرض" : "إضافة عمل جديد للمعرض"}
+              {isEdit
+                ? pick("تعديل عمل في المعرض", "Edit Gallery Item")
+                : pick("إضافة عمل جديد للمعرض", "Add Gallery Item")}
             </h2>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            aria-label="إغلاق"
+            aria-label={pick("إغلاق", "Close")}
             className="w-8 h-8 rounded-lg border border-onyx-border bg-onyx-bg flex items-center justify-center text-onyx-muted hover:text-onyx-text cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -165,7 +184,7 @@ export default function GalleryFormModal({
             <div className="rounded-2xl border border-onyx-border bg-onyx-bg/50 p-3 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold text-onyx-text">
-                  الصورة قبل (Before)
+                  {pick("الصورة قبل (Before)", "Before Image")}
                 </span>
                 <button
                   type="button"
@@ -173,7 +192,7 @@ export default function GalleryFormModal({
                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-onyx-icon/35 bg-onyx-icon/10 text-onyx-icon hover:bg-onyx-icon/20 transition-colors cursor-pointer"
                 >
                   <Upload className="w-3 h-3" />
-                  <span>رفع صورة</span>
+                  <span>{pick("رفع صورة", "Upload")}</span>
                 </button>
                 <input
                   ref={beforeFileRef}
@@ -189,14 +208,16 @@ export default function GalleryFormModal({
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={beforeImage}
-                    alt="معاينة الصورة قبل"
+                    alt={pick("معاينة الصورة قبل", "Before preview")}
                     onError={() => setBeforeErr(true)}
                     className="w-full h-full object-cover"
                   />
                 ) : (
                   <div className="w-full h-full flex flex-col items-center justify-center gap-1 text-onyx-muted">
                     <ImageIcon className="w-5 h-5 opacity-40" />
-                    <span className="text-[11px]">معاينة قبل</span>
+                    <span className="text-[11px]">
+                      {pick("معاينة قبل", "Before preview")}
+                    </span>
                   </div>
                 )}
               </div>
@@ -221,7 +242,7 @@ export default function GalleryFormModal({
             <div className="rounded-2xl border border-onyx-border bg-onyx-bg/50 p-3 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold text-onyx-icon">
-                  الصورة بعد (After)
+                  {pick("الصورة بعد (After)", "After Image")}
                 </span>
                 <button
                   type="button"
@@ -229,7 +250,7 @@ export default function GalleryFormModal({
                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-onyx-icon/35 bg-onyx-icon/10 text-onyx-icon hover:bg-onyx-icon/20 transition-colors cursor-pointer"
                 >
                   <Upload className="w-3 h-3" />
-                  <span>رفع صورة</span>
+                  <span>{pick("رفع صورة", "Upload")}</span>
                 </button>
                 <input
                   ref={afterFileRef}
@@ -245,14 +266,16 @@ export default function GalleryFormModal({
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={afterImage}
-                    alt="معاينة الصورة بعد"
+                    alt={pick("معاينة الصورة بعد", "After preview")}
                     onError={() => setAfterErr(true)}
                     className="w-full h-full object-cover"
                   />
                 ) : (
                   <div className="w-full h-full flex flex-col items-center justify-center gap-1 text-onyx-muted">
                     <ImageIcon className="w-5 h-5 opacity-40" />
-                    <span className="text-[11px]">معاينة بعد</span>
+                    <span className="text-[11px]">
+                      {pick("معاينة بعد", "After preview")}
+                    </span>
                   </div>
                 )}
               </div>
@@ -278,7 +301,7 @@ export default function GalleryFormModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <label className="flex flex-col gap-1">
               <span className="text-xs font-semibold text-onyx-muted">
-                العنوان (عربي)
+                {pick("العنوان (عربي)", "Title (Arabic)")}
               </span>
               <input
                 type="text"
@@ -288,14 +311,14 @@ export default function GalleryFormModal({
                   setTitleAr(e.target.value);
                   setFormError(null);
                 }}
-                placeholder="مثال: مرسيدس CLS سوداء"
+                placeholder={pick("مثال: مرسيدس CLS سوداء", "e.g. مرسيدس CLS سوداء")}
                 className={fieldClass}
               />
             </label>
 
             <label className="flex flex-col gap-1">
               <span className="text-xs font-semibold text-onyx-muted">
-                Title (English)
+                {pick("العنوان (إنجليزي)", "Title (English)")}
               </span>
               <input
                 type="text"
@@ -315,7 +338,7 @@ export default function GalleryFormModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <label className="flex flex-col gap-1">
               <span className="text-xs font-semibold text-onyx-muted">
-                اسم الخدمة (عربي)
+                {pick("اسم الخدمة (عربي)", "Service Name (Arabic)")}
               </span>
               <input
                 type="text"
@@ -325,14 +348,14 @@ export default function GalleryFormModal({
                   setServiceAr(e.target.value);
                   setFormError(null);
                 }}
-                placeholder="مثال: تصحيح مرحلتين وطبقة حماية"
+                placeholder={pick("مثال: تصحيح مرحلتين وطبقة حماية", "e.g. تصحيح مرحلتين وطبقة حماية")}
                 className={fieldClass}
               />
             </label>
 
             <label className="flex flex-col gap-1">
               <span className="text-xs font-semibold text-onyx-muted">
-                Service Name (English)
+                {pick("اسم الخدمة (إنجليزي)", "Service Name (English)")}
               </span>
               <input
                 type="text"
@@ -356,13 +379,15 @@ export default function GalleryFormModal({
             onClick={onClose}
             className="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-onyx-border bg-onyx-phone text-onyx-text hover:bg-onyx-elevated transition-colors cursor-pointer"
           >
-            إلغاء
+            {pick("إلغاء", "Cancel")}
           </button>
           <button
             type="submit"
             className="px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-onyx-primary text-onyx-primary-text shadow-[0_6px_18px_var(--onyx-glow)] hover:opacity-95 transition-opacity cursor-pointer"
           >
-            {isEdit ? "حفظ التعديلات" : "إضافة العمل"}
+            {isEdit
+              ? pick("حفظ التعديلات", "Save Changes")
+              : pick("إضافة العمل", "Add Item")}
           </button>
         </div>
       </form>

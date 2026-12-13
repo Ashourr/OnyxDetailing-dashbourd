@@ -15,6 +15,7 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import { useDashboardContent } from "@/components/providers/DashboardContentProvider";
+import { useLocale } from "@/components/providers/LocaleProvider";
 import type { ReviewItem } from "@/data/reviews";
 import ReviewDetailModal from "./ReviewDetailModal";
 
@@ -26,6 +27,7 @@ export default function ReviewsRequestsManager({
   searchQuery,
 }: ReviewsRequestsManagerProps) {
   const { reviews, approveReview, deleteReview } = useDashboardContent();
+  const { pick } = useLocale();
 
   const [viewingItem, setViewingItem] = useState<ReviewItem | null>(null);
   const [deletingItem, setDeletingItem] = useState<ReviewItem | null>(null);
@@ -60,7 +62,12 @@ export default function ReviewsRequestsManager({
 
   const handleApprove = (item: ReviewItem) => {
     approveReview(item.id);
-    showToast(`تمت الموافقة على تقييم "${item.name}" ونشره في صفحة التقييمات.`);
+    showToast(
+      pick(
+        `تمت الموافقة على تقييم "${item.name}" ونشره في صفحة التقييمات.`,
+        `Approved and published "${item.name}"'s review.`,
+      ),
+    );
   };
 
   const confirmDelete = () => {
@@ -68,7 +75,7 @@ export default function ReviewsRequestsManager({
     const name = deletingItem.name;
     deleteReview(deletingItem.id);
     setDeletingItem(null);
-    showToast(`تم حذف تقييم "${name}".`);
+    showToast(pick(`تم حذف تقييم "${name}".`, `Deleted review by "${name}".`));
   };
 
   return (
@@ -102,14 +109,19 @@ export default function ReviewsRequestsManager({
           <div className="space-y-2">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold border border-amber-500/35 bg-amber-500/10 text-amber-600 dark:text-amber-300">
               <MessageSquarePlus className="w-3.5 h-3.5" />
-              تقييمات واردة بانتظار المراجعة ({pendingReviews.length})
+              {pick(
+                `تقييمات واردة بانتظار المراجعة (${pendingReviews.length})`,
+                `Incoming Reviews Pending Approval (${pendingReviews.length})`,
+              )}
             </span>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-onyx-text">
-              طلبات التقييمات الواردة
+              {pick("طلبات التقييمات الواردة", "Incoming Review Requests")}
             </h1>
             <p className="text-sm text-onyx-muted max-w-2xl">
-              استقبل تقييمات العملاء الجديدة من الموقع — يمكنك عرض تفاصيل أي
-              تقييم، الموافقة عليه ليظهر في صفحة التقييمات، أو حذفه.
+              {pick(
+                "استقبل تقييمات العملاء الجديدة من الموقع — يمكنك عرض تفاصيل أي تقييم، الموافقة عليه ليظهر في صفحة التقييمات، أو حذفه.",
+                "Review newly submitted customer feedback — inspect details, approve to publish, or delete.",
+              )}
             </p>
           </div>
 
@@ -117,8 +129,13 @@ export default function ReviewsRequestsManager({
             href="/reviews"
             className="inline-flex items-center gap-2 h-11 px-5 rounded-xl text-sm font-semibold border border-onyx-icon/35 bg-onyx-icon/10 text-onyx-icon hover:bg-onyx-icon/20 transition-all shrink-0 w-fit"
           >
-            <span>التقييمات المعتمدة ({approvedCount})</span>
-            <ArrowLeft className="w-4 h-4" />
+            <span>
+              {pick(
+                `التقييمات المعتمدة (${approvedCount})`,
+                `Approved Reviews (${approvedCount})`,
+              )}
+            </span>
+            <ArrowLeft className="w-4 h-4 rtl:rotate-0 ltr:rotate-180" />
           </Link>
         </div>
       </section>
@@ -132,13 +149,25 @@ export default function ReviewsRequestsManager({
           <div className="space-y-1">
             <h2 className="text-lg font-bold text-onyx-text">
               {searchQuery.trim()
-                ? "لا توجد طلبات تقييم مطابقة للبحث"
-                : "لا توجد تقييمات معلقة حالياً"}
+                ? pick(
+                    "لا توجد طلبات تقييم مطابقة للبحث",
+                    "No pending review requests match your search",
+                  )
+                : pick(
+                    "لا توجد تقييمات معلقة حالياً",
+                    "No pending reviews right now",
+                  )}
             </h2>
             <p className="text-sm text-onyx-muted max-w-md">
               {searchQuery.trim()
-                ? "جرّب البحث باسم العميل أو السيارة أو جزء من نص التقييم."
-                : "تمت مراجعة جميع التقييمات الواردة. يمكنك استعراض التقييمات المنشورة من صفحة التقييمات."}
+                ? pick(
+                    "جرّب البحث باسم العميل أو السيارة أو جزء من نص التقييم.",
+                    "Try searching by customer name, vehicle, or review text.",
+                  )
+                : pick(
+                    "تمت مراجعة جميع التقييمات الواردة. يمكنك استعراض التقييمات المنشورة من صفحة التقييمات.",
+                    "All incoming reviews have been processed. View published reviews on the Reviews page.",
+                  )}
             </p>
           </div>
           {!searchQuery.trim() && (
@@ -146,14 +175,14 @@ export default function ReviewsRequestsManager({
               href="/reviews"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-onyx-primary text-onyx-primary-text shadow-[0_8px_22px_var(--onyx-glow)] hover:opacity-95 transition-opacity"
             >
-              <span>الذهاب لصفحة التقييمات</span>
-              <ArrowLeft className="w-4 h-4" />
+              <span>{pick("الذهاب لصفحة التقييمات", "Go to Reviews")}</span>
+              <ArrowLeft className="w-4 h-4 rtl:rotate-0 ltr:rotate-180" />
             </Link>
           )}
         </section>
       ) : (
         <section
-          aria-label="التقييمات الواردة"
+          aria-label={pick("التقييمات الواردة", "Incoming review requests")}
           className="grid grid-cols-1 md:grid-cols-2 gap-5"
         >
           {filteredPending.map((item) => (
@@ -206,7 +235,7 @@ export default function ReviewsRequestsManager({
                     ))}
                   </div>
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-bold border border-amber-500/35 bg-amber-500/10 text-amber-600 dark:text-amber-300">
-                    قيد المراجعة
+                    {pick("قيد المراجعة", "Pending")}
                   </span>
                 </div>
               </div>
@@ -224,7 +253,7 @@ export default function ReviewsRequestsManager({
                   className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-xl text-xs font-semibold border border-onyx-border bg-onyx-bg text-onyx-text hover:border-onyx-icon/50 hover:text-onyx-icon transition-all cursor-pointer"
                 >
                   <Eye className="w-3.5 h-3.5" />
-                  <span>عرض</span>
+                  <span>{pick("عرض", "View")}</span>
                 </button>
 
                 <button
@@ -233,14 +262,14 @@ export default function ReviewsRequestsManager({
                   className="flex-1 inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-500 transition-all cursor-pointer"
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>موافقة ونشر</span>
+                  <span>{pick("موافقة ونشر", "Approve & Publish")}</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setDeletingItem(item)}
-                  aria-label={`حذف تقييم ${item.name}`}
-                  title="حذف"
+                  aria-label={pick(`حذف تقييم ${item.name}`, `Delete review by ${item.name}`)}
+                  title={pick("حذف", "Delete")}
                   className="w-9 h-9 inline-flex items-center justify-center rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-500 dark:text-rose-400 hover:bg-rose-500/20 transition-all cursor-pointer shrink-0"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -281,14 +310,14 @@ export default function ReviewsRequestsManager({
                   id="delete-pending-review-title"
                   className="text-base font-bold text-onyx-text"
                 >
-                  تأكيد حذف التقييم
+                  {pick("تأكيد حذف التقييم", "Confirm Delete Review")}
                 </h2>
               </div>
 
               <button
                 type="button"
                 onClick={() => setDeletingItem(null)}
-                aria-label="إغلاق"
+                aria-label={pick("إغلاق", "Close")}
                 className="w-8 h-8 rounded-lg border border-onyx-border bg-onyx-bg flex items-center justify-center text-onyx-muted hover:text-onyx-text cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -297,11 +326,11 @@ export default function ReviewsRequestsManager({
 
             <div className="p-6 space-y-5">
               <p className="text-sm text-onyx-muted leading-relaxed">
-                هل أنت متأكد من حذف تقييم العميل{" "}
+                {pick("هل أنت متأكد من حذف تقييم العميل", "Are you sure you want to delete review by")}{" "}
                 <strong className="text-onyx-text">
                   &quot;{deletingItem.name}&quot;
                 </strong>
-                ؟
+                {pick("؟", "?")}
               </p>
 
               <div className="flex items-center justify-end gap-2.5">
@@ -310,7 +339,7 @@ export default function ReviewsRequestsManager({
                   onClick={() => setDeletingItem(null)}
                   className="px-4 py-2.5 rounded-xl text-sm font-semibold border border-onyx-border bg-onyx-phone text-onyx-text hover:bg-onyx-elevated transition-colors cursor-pointer"
                 >
-                  إلغاء
+                  {pick("إلغاء", "Cancel")}
                 </button>
                 <button
                   type="button"
@@ -318,7 +347,7 @@ export default function ReviewsRequestsManager({
                   className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-500 transition-colors cursor-pointer"
                 >
                   <Trash2 className="w-4 h-4" />
-                  <span>تأكيد الحذف</span>
+                  <span>{pick("تأكيد الحذف", "Confirm Delete")}</span>
                 </button>
               </div>
             </div>

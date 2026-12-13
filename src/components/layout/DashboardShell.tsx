@@ -5,11 +5,15 @@ import { useRouter } from "next/navigation";
 import Sidebar, { type NavSection } from "./Sidebar";
 import Navbar from "./Navbar";
 import { useAuth } from "@/components/providers/AuthProvider";
+import { useLocale } from "@/components/providers/LocaleProvider";
+import type { LocalizedText } from "@/data/types";
+
+type BilingualString = string | LocalizedText;
 
 interface DashboardShellProps {
-  searchPlaceholder?: string;
+  searchPlaceholder?: BilingualString;
   hideSearch?: boolean;
-  primaryActionLabel?: string;
+  primaryActionLabel?: BilingualString;
   hidePrimaryAction?: boolean;
   onPrimaryAction?: () => void;
   children: (props: {
@@ -31,6 +35,7 @@ export default function DashboardShell({
 }: DashboardShellProps) {
   const router = useRouter();
   const { hydrated, isAuthenticated } = useAuth();
+  const { locale, pick } = useLocale();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<NavSection>("overview");
@@ -50,12 +55,26 @@ export default function DashboardShell({
         <div className="flex flex-col items-center gap-3">
           <div className="w-10 h-10 rounded-full border-2 border-onyx-icon border-t-transparent animate-spin" />
           <p className="text-xs font-semibold text-onyx-muted">
-            جاري التحقق من الجلسة...
+            {pick("جاري التحقق من الجلسة...", "Verifying session...")}
           </p>
         </div>
       </div>
     );
   }
+
+  const resolvedSearchPlaceholder =
+    typeof searchPlaceholder === "string"
+      ? searchPlaceholder
+      : searchPlaceholder
+        ? searchPlaceholder[locale]
+        : undefined;
+
+  const resolvedPrimaryActionLabel =
+    typeof primaryActionLabel === "string"
+      ? primaryActionLabel
+      : primaryActionLabel
+        ? primaryActionLabel[locale]
+        : undefined;
 
   return (
     <div className="min-h-screen bg-onyx-bg text-onyx-text">
@@ -70,7 +89,7 @@ export default function DashboardShell({
       />
 
       <div
-        className={`min-h-screen flex flex-col transition-all duration-300 ${
+        className={`min-h-screen min-w-0 flex flex-col transition-all duration-300 ${
           collapsed ? "lg:ps-[82px]" : "lg:ps-[272px]"
         }`}
       >
@@ -85,13 +104,13 @@ export default function DashboardShell({
               setQuickAddOpen(true);
             }
           }}
-          searchPlaceholder={searchPlaceholder}
+          searchPlaceholder={resolvedSearchPlaceholder}
           hideSearch={hideSearch}
-          primaryActionLabel={primaryActionLabel}
+          primaryActionLabel={resolvedPrimaryActionLabel}
           hidePrimaryAction={hidePrimaryAction}
         />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
+        <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
           {children({
             searchQuery,
             activeSection,

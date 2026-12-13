@@ -21,7 +21,12 @@ import {
   useDashboardContent,
   type BookingInput,
 } from "@/components/providers/DashboardContentProvider";
-import type { BookingRecord, BookingStatus } from "@/data/dashboard";
+import { useLocale } from "@/components/providers/LocaleProvider";
+import {
+  localizeBookingValue,
+  type BookingRecord,
+  type BookingStatus,
+} from "@/data/dashboard";
 import BookingFormModal from "./BookingFormModal";
 import BookingDetailModal from "./BookingDetailModal";
 
@@ -33,41 +38,37 @@ interface BookingsManagerProps {
 
 const STATUS_META: Record<
   BookingStatus,
-  { label: string; badgeClass: string; dotClass: string }
+  { ar: string; en: string; badgeClass: string; dotClass: string }
 > = {
   completed: {
-    label: "مكتمل",
+    ar: "مكتمل",
+    en: "Completed",
     badgeClass:
       "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
     dotClass: "bg-emerald-500",
   },
   in_progress: {
-    label: "قيد التنفيذ",
+    ar: "قيد التنفيذ",
+    en: "In Progress",
     badgeClass:
       "border-cyan-500/35 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300",
     dotClass: "bg-cyan-400 animate-pulse",
   },
   confirmed: {
-    label: "مؤكد",
+    ar: "مؤكد",
+    en: "Confirmed",
     badgeClass:
       "border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300",
     dotClass: "bg-sky-400",
   },
   pending: {
-    label: "معلق",
+    ar: "معلق",
+    en: "Pending",
     badgeClass:
       "border-amber-500/35 bg-amber-500/10 text-amber-700 dark:text-amber-300",
     dotClass: "bg-amber-400",
   },
 };
-
-const FILTER_TABS: { key: "all" | BookingStatus; label: string }[] = [
-  { key: "all", label: "الكل" },
-  { key: "pending", label: "معلق" },
-  { key: "confirmed", label: "مؤكد" },
-  { key: "in_progress", label: "قيد التنفيذ" },
-  { key: "completed", label: "مكتمل" },
-];
 
 export default function BookingsManager({
   searchQuery,
@@ -81,6 +82,7 @@ export default function BookingsManager({
     updateBookingStatus,
     deleteBooking,
   } = useDashboardContent();
+  const { isEn, pick } = useLocale();
 
   const [statusFilter, setStatusFilter] = useState<"all" | BookingStatus>(
     "all",
@@ -90,6 +92,14 @@ export default function BookingsManager({
   const [viewingId, setViewingId] = useState<string | null>(null);
   const [deletingItem, setDeletingItem] = useState<BookingRecord | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+
+  const filterTabs: { key: "all" | BookingStatus; label: string }[] = [
+    { key: "all", label: pick("الكل", "All") },
+    { key: "pending", label: pick("معلق", "Pending") },
+    { key: "confirmed", label: pick("مؤكد", "Confirmed") },
+    { key: "in_progress", label: pick("قيد التنفيذ", "In Progress") },
+    { key: "completed", label: pick("مكتمل", "Completed") },
+  ];
 
   const showToast = (message: string) => {
     setToast(message);
@@ -144,19 +154,35 @@ export default function BookingsManager({
   const handleSave = (input: BookingInput) => {
     if (activeEditingItem) {
       updateBooking(activeEditingItem.id, input);
-      showToast(`تم تعديل الحجز ${activeEditingItem.id} بنجاح.`);
+      showToast(
+        pick(
+          `تم تعديل الحجز ${activeEditingItem.id} بنجاح.`,
+          `Booking ${activeEditingItem.id} updated.`,
+        ),
+      );
     } else {
       const randomNum = 4830 + Math.floor(Math.random() * 900);
       addBooking({ ...input, id: `ONX-${randomNum}` });
       setStatusFilter("all");
-      showToast(`تمت إضافة حجز العميل "${input.customer}" بنجاح.`);
+      showToast(
+        pick(
+          `تمت إضافة حجز العميل "${input.customer}" بنجاح.`,
+          `Booking for "${input.customer}" created.`,
+        ),
+      );
     }
     setEditingItem(null);
   };
 
   const handleStatusChange = (id: string, nextStatus: BookingStatus) => {
     updateBookingStatus(id, nextStatus);
-    showToast(`تم تحديث حالة الحجز ${id} إلى (${STATUS_META[nextStatus].label}).`);
+    const label = isEn ? STATUS_META[nextStatus].en : STATUS_META[nextStatus].ar;
+    showToast(
+      pick(
+        `تم تحديث حالة الحجز ${id} إلى (${label}).`,
+        `Booking ${id} status updated to (${label}).`,
+      ),
+    );
   };
 
   const confirmDelete = () => {
@@ -164,7 +190,7 @@ export default function BookingsManager({
     const id = deletingItem.id;
     deleteBooking(id);
     setDeletingItem(null);
-    showToast(`تم حذف الحجز ${id}.`);
+    showToast(pick(`تم حذف الحجز ${id}.`, `Booking ${id} deleted.`));
   };
 
   return (
@@ -198,14 +224,19 @@ export default function BookingsManager({
           <div className="space-y-2">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold border border-onyx-icon/30 bg-onyx-icon/10 text-onyx-icon">
               <CalendarCheck className="w-3.5 h-3.5" />
-              جدول المواعيد والحجوزات ({stats.total})
+              {pick(
+                `جدول المواعيد والحجوزات (${stats.total})`,
+                `Appointments & Schedule (${stats.total})`,
+              )}
             </span>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-onyx-text">
-              إدارة الحجوزات
+              {pick("إدارة الحجوزات", "Bookings Management")}
             </h1>
             <p className="text-sm text-onyx-muted max-w-2xl">
-              تابع جميع حجوزات العملاء، حدّد اليوم والساعة، عدّل الحالات، أو
-              أضف حجوزات جديدة بكل سهولة.
+              {pick(
+                "تابع جميع حجوزات العملاء، حدّد اليوم والساعة، عدّل الحالات، أو أضف حجوزات جديدة بكل سهولة.",
+                "Track customer appointments, set date & time, update statuses, or add new bookings.",
+              )}
             </p>
           </div>
 
@@ -218,20 +249,20 @@ export default function BookingsManager({
             className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl text-sm font-semibold bg-onyx-primary text-onyx-primary-text shadow-[0_8px_22px_var(--onyx-glow)] hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer shrink-0 w-fit"
           >
             <Plus className="w-4 h-4" />
-            <span>إضافة حجز جديد</span>
+            <span>{pick("إضافة حجز جديد", "Add New Booking")}</span>
           </button>
         </div>
       </section>
 
       {/* 4 KPI Summary Cards */}
       <section
-        aria-label="ملخص الحجوزات"
+        aria-label={pick("ملخص الحجوزات", "Bookings summary")}
         className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 lg:gap-5"
       >
         <article className="onyx-card rounded-2xl p-5 flex items-center justify-between gap-4">
           <div>
             <p className="text-xs font-semibold text-onyx-muted">
-              إجمالي الحجوزات
+              {pick("إجمالي الحجوزات", "Total Bookings")}
             </p>
             <p className="text-2xl font-extrabold tabular-nums text-onyx-text mt-1">
               {stats.total}
@@ -245,7 +276,7 @@ export default function BookingsManager({
         <article className="onyx-card rounded-2xl p-5 flex items-center justify-between gap-4">
           <div>
             <p className="text-xs font-semibold text-onyx-muted">
-              بانتظار التأكيد
+              {pick("بانتظار التأكيد", "Pending Confirmation")}
             </p>
             <p className="text-2xl font-extrabold tabular-nums text-amber-500 dark:text-amber-300 mt-1">
               {stats.pending}
@@ -259,7 +290,7 @@ export default function BookingsManager({
         <article className="onyx-card rounded-2xl p-5 flex items-center justify-between gap-4">
           <div>
             <p className="text-xs font-semibold text-onyx-muted">
-              مؤكدة وقيد التنفيذ
+              {pick("مؤكدة وقيد التنفيذ", "Confirmed & Active")}
             </p>
             <p className="text-2xl font-extrabold tabular-nums text-onyx-icon mt-1">
               {stats.active}
@@ -273,7 +304,7 @@ export default function BookingsManager({
         <article className="onyx-card rounded-2xl p-5 flex items-center justify-between gap-4">
           <div>
             <p className="text-xs font-semibold text-onyx-muted">
-              إجمالي القيمة
+              {pick("إجمالي القيمة", "Total Value")}
             </p>
             <p className="text-2xl font-extrabold tabular-nums text-emerald-500 dark:text-emerald-400 mt-1">
               ${stats.revenue.toLocaleString("en-US")}
@@ -289,14 +320,19 @@ export default function BookingsManager({
       <section className="onyx-card rounded-3xl overflow-hidden flex flex-col">
         <div className="p-5 sm:p-6 border-b border-onyx-border flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h2 className="text-lg font-bold text-onyx-text">قائمة الحجوزات</h2>
+            <h2 className="text-lg font-bold text-onyx-text">
+              {pick("قائمة الحجوزات", "Bookings List")}
+            </h2>
             <p className="text-xs sm:text-sm text-onyx-muted mt-0.5">
-              عرض {filteredBookings.length} من أصل {bookings.length} حجز
+              {pick(
+                `عرض ${filteredBookings.length} من أصل ${bookings.length} حجز`,
+                `Showing ${filteredBookings.length} of ${bookings.length} bookings`,
+              )}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
-            {FILTER_TABS.map((tab) => (
+            {filterTabs.map((tab) => (
               <button
                 key={tab.key}
                 type="button"
@@ -317,14 +353,30 @@ export default function BookingsManager({
           <table className="w-full text-start border-collapse min-w-[920px]">
             <thead>
               <tr className="border-b border-onyx-border bg-onyx-bg/60 text-xs font-semibold text-onyx-muted">
-                <th className="py-3.5 px-5 text-start">رقم الحجز</th>
-                <th className="py-3.5 px-4 text-start">العميل</th>
-                <th className="py-3.5 px-4 text-start">السيارة</th>
-                <th className="py-3.5 px-4 text-start">الخدمة</th>
-                <th className="py-3.5 px-4 text-start">اليوم والساعة والموقع</th>
-                <th className="py-3.5 px-4 text-start">القيمة</th>
-                <th className="py-3.5 px-4 text-start">الحالة</th>
-                <th className="py-3.5 px-5 text-start">إجراءات</th>
+                <th className="py-3.5 px-5 text-start">
+                  {pick("رقم الحجز", "ID")}
+                </th>
+                <th className="py-3.5 px-4 text-start">
+                  {pick("العميل", "Customer")}
+                </th>
+                <th className="py-3.5 px-4 text-start">
+                  {pick("السيارة", "Vehicle")}
+                </th>
+                <th className="py-3.5 px-4 text-start">
+                  {pick("الخدمة", "Service")}
+                </th>
+                <th className="py-3.5 px-4 text-start">
+                  {pick("اليوم والساعة والموقع", "Date, Time & City")}
+                </th>
+                <th className="py-3.5 px-4 text-start">
+                  {pick("القيمة", "Price")}
+                </th>
+                <th className="py-3.5 px-4 text-start">
+                  {pick("الحالة", "Status")}
+                </th>
+                <th className="py-3.5 px-5 text-start">
+                  {pick("إجراءات", "Actions")}
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-onyx-border/70 text-sm">
@@ -334,7 +386,10 @@ export default function BookingsManager({
                     colSpan={8}
                     className="py-12 px-5 text-center text-sm text-onyx-muted"
                   >
-                    لا توجد حجوزات مطابقة للبحث أو الفلتر الحالي.
+                    {pick(
+                      "لا توجد حجوزات مطابقة للبحث أو الفلتر الحالي.",
+                      "No bookings match your search or filter.",
+                    )}
                   </td>
                 </tr>
               ) : (
@@ -350,7 +405,7 @@ export default function BookingsManager({
                       </td>
                       <td className="py-4 px-4">
                         <p className="font-semibold text-onyx-text">
-                          {booking.customer}
+                          {localizeBookingValue(booking.customer, isEn)}
                         </p>
                         <p
                           dir="ltr"
@@ -364,26 +419,27 @@ export default function BookingsManager({
                           <Car className="w-4 h-4 text-onyx-muted shrink-0" />
                           <div>
                             <p className="font-medium text-onyx-text">
-                              {booking.vehicle}
+                              {localizeBookingValue(booking.vehicle, isEn)}
                             </p>
                             <p className="text-xs text-onyx-muted">
-                              {booking.size}
+                              {localizeBookingValue(booking.size, isEn)}
                             </p>
                           </div>
                         </div>
                       </td>
                       <td className="py-4 px-4 font-medium text-onyx-text/90">
-                        {booking.service}
+                        {localizeBookingValue(booking.service, isEn)}
                       </td>
                       <td className="py-4 px-4">
                         <div className="flex flex-col gap-0.5 text-xs text-onyx-muted">
                           <span className="inline-flex items-center gap-1 text-onyx-text font-medium">
                             <Clock className="w-3.5 h-3.5 text-onyx-icon" />
-                            {booking.date} · {booking.time}
+                            {localizeBookingValue(booking.date, isEn)} ·{" "}
+                            {localizeBookingValue(booking.time, isEn)}
                           </span>
                           <span className="inline-flex items-center gap-1">
                             <MapPin className="w-3 h-3" />
-                            {booking.city}
+                            {localizeBookingValue(booking.city, isEn)}
                           </span>
                         </div>
                       </td>
@@ -398,10 +454,13 @@ export default function BookingsManager({
                             <span
                               className={`w-1.5 h-1.5 rounded-full ${meta.dotClass}`}
                             />
-                            {meta.label}
+                            {isEn ? meta.en : meta.ar}
                           </span>
                           <select
-                            aria-label={`تغيير حالة الحجز ${booking.id}`}
+                            aria-label={pick(
+                              `تغيير حالة الحجز ${booking.id}`,
+                              `Update status ${booking.id}`,
+                            )}
                             value={booking.status}
                             onChange={(e) =>
                               handleStatusChange(
@@ -412,25 +471,25 @@ export default function BookingsManager({
                             className="rounded-lg border border-onyx-border bg-onyx-bg px-2 py-1 text-xs text-onyx-muted hover:border-onyx-icon/50 focus:outline-none focus:border-onyx-icon cursor-pointer"
                           >
                             <option value="pending" className="bg-onyx-surface">
-                              معلق
+                              {pick("معلق", "Pending")}
                             </option>
                             <option
                               value="confirmed"
                               className="bg-onyx-surface"
                             >
-                              مؤكد
+                              {pick("مؤكد", "Confirmed")}
                             </option>
                             <option
                               value="in_progress"
                               className="bg-onyx-surface"
                             >
-                              قيد التنفيذ
+                              {pick("قيد التنفيذ", "In Progress")}
                             </option>
                             <option
                               value="completed"
                               className="bg-onyx-surface"
                             >
-                              مكتمل
+                              {pick("مكتمل", "Completed")}
                             </option>
                           </select>
                         </div>
@@ -440,8 +499,8 @@ export default function BookingsManager({
                           <button
                             type="button"
                             onClick={() => setViewingId(booking.id)}
-                            title="عرض التفاصيل"
-                            aria-label={`عرض ${booking.id}`}
+                            title={pick("عرض التفاصيل", "View details")}
+                            aria-label={pick(`عرض ${booking.id}`, `View ${booking.id}`)}
                             className="w-8 h-8 inline-flex items-center justify-center rounded-xl border border-onyx-border bg-onyx-bg text-onyx-muted hover:text-onyx-icon hover:border-onyx-icon/50 transition-colors cursor-pointer"
                           >
                             <Eye className="w-3.5 h-3.5" />
@@ -453,8 +512,8 @@ export default function BookingsManager({
                               setEditingItem(booking);
                               setFormOpen(true);
                             }}
-                            title="تعديل"
-                            aria-label={`تعديل ${booking.id}`}
+                            title={pick("تعديل", "Edit")}
+                            aria-label={pick(`تعديل ${booking.id}`, `Edit ${booking.id}`)}
                             className="w-8 h-8 inline-flex items-center justify-center rounded-xl border border-onyx-icon/35 bg-onyx-icon/10 text-onyx-icon hover:bg-onyx-icon/20 transition-colors cursor-pointer"
                           >
                             <Pencil className="w-3.5 h-3.5" />
@@ -463,8 +522,8 @@ export default function BookingsManager({
                           <button
                             type="button"
                             onClick={() => setDeletingItem(booking)}
-                            title="حذف"
-                            aria-label={`حذف ${booking.id}`}
+                            title={pick("حذف", "Delete")}
+                            aria-label={pick(`حذف ${booking.id}`, `Delete ${booking.id}`)}
                             className="w-8 h-8 inline-flex items-center justify-center rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-500 dark:text-rose-400 hover:bg-rose-500/20 transition-colors cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -521,14 +580,14 @@ export default function BookingsManager({
                   id="delete-booking-title"
                   className="text-base font-bold text-onyx-text"
                 >
-                  تأكيد حذف الحجز
+                  {pick("تأكيد حذف الحجز", "Confirm Booking Deletion")}
                 </h2>
               </div>
 
               <button
                 type="button"
                 onClick={() => setDeletingItem(null)}
-                aria-label="إغلاق"
+                aria-label={pick("إغلاق", "Close")}
                 className="w-8 h-8 rounded-lg border border-onyx-border bg-onyx-bg flex items-center justify-center text-onyx-muted hover:text-onyx-text cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -537,15 +596,15 @@ export default function BookingsManager({
 
             <div className="p-6 space-y-5">
               <p className="text-sm text-onyx-muted leading-relaxed">
-                هل أنت متأكد من حذف الحجز{" "}
+                {pick("هل أنت متأكد من حذف الحجز", "Are you sure you want to delete booking")}{" "}
                 <strong className="text-onyx-text font-mono">
                   {deletingItem.id}
                 </strong>{" "}
-                للعميل{" "}
+                {pick("للعميل", "for")}{" "}
                 <strong className="text-onyx-text">
                   &quot;{deletingItem.customer}&quot;
                 </strong>
-                ؟
+                ?
               </p>
 
               <div className="flex items-center justify-end gap-2.5">
@@ -554,7 +613,7 @@ export default function BookingsManager({
                   onClick={() => setDeletingItem(null)}
                   className="px-4 py-2.5 rounded-xl text-sm font-semibold border border-onyx-border bg-onyx-phone text-onyx-text hover:bg-onyx-elevated transition-colors cursor-pointer"
                 >
-                  إلغاء
+                  {pick("إلغاء", "Cancel")}
                 </button>
                 <button
                   type="button"
@@ -562,7 +621,7 @@ export default function BookingsManager({
                   className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-500 transition-colors cursor-pointer"
                 >
                   <Trash2 className="w-4 h-4" />
-                  <span>تأكيد الحذف</span>
+                  <span>{pick("تأكيد الحذف", "Confirm Delete")}</span>
                 </button>
               </div>
             </div>

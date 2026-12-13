@@ -13,15 +13,14 @@ import {
   Code2,
   Sparkles,
 } from "lucide-react";
-import {
-  useDashboardContent,
-  type TrustTickerInput,
-} from "@/components/providers/DashboardContentProvider";
+import { useDashboardContent } from "@/components/providers/DashboardContentProvider";
+import { useLocale } from "@/components/providers/LocaleProvider";
 import type { ContentLocale } from "@/data/types";
 import type { TrustTickerItem } from "@/data/trust-ticker";
 import { TrustTickerIcon } from "./TrustTickerIcon";
 import TrustTickerFormModal from "./TrustTickerFormModal";
 import TrustTickerDetailModal from "./TrustTickerDetailModal";
+import type { TrustTickerInput } from "@/components/providers/DashboardContentProvider";
 
 interface TrustTickerManagerProps {
   searchQuery: string;
@@ -41,7 +40,15 @@ export default function TrustTickerManager({
     deleteTrustTickerItem,
   } = useDashboardContent();
 
-  const [displayLang, setDisplayLang] = useState<ContentLocale>("ar");
+  const { locale, isRtl, pick } = useLocale();
+  const [langOverride, setLangOverride] = useState<{
+    base: ContentLocale;
+    lang: ContentLocale;
+  } | null>(null);
+  const displayLang: ContentLocale =
+    langOverride && langOverride.base === locale ? langOverride.lang : locale;
+  const setDisplayLang = (lang: ContentLocale) =>
+    setLangOverride({ base: locale, lang });
   const [formOpen, setFormOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<TrustTickerItem | null>(null);
   const [viewingItem, setViewingItem] = useState<TrustTickerItem | null>(null);
@@ -83,26 +90,36 @@ export default function TrustTickerManager({
   const handleSave = (input: TrustTickerInput) => {
     if (activeEditingItem) {
       updateTrustTickerItem(activeEditingItem.id, input);
-      showToast(`تم تعديل العنصر "${input.title.ar}" بنجاح.`);
+      showToast(
+        pick(
+          `تم تعديل العنصر "${input.title.ar}" بنجاح.`,
+          `Updated "${input.title.en}" successfully.`,
+        ),
+      );
     } else {
       addTrustTickerItem(input);
-      showToast(`تمت إضافة العنصر "${input.title.ar}" بنجاح.`);
+      showToast(
+        pick(
+          `تمت إضافة العنصر "${input.title.ar}" بنجاح.`,
+          `Added "${input.title.en}" successfully.`,
+        ),
+      );
     }
     setEditingItem(null);
   };
 
   const confirmDelete = () => {
     if (!deletingItem) return;
-    const title = deletingItem.title.ar;
+    const title = deletingItem.title[locale];
     deleteTrustTickerItem(deletingItem.id);
     setDeletingItem(null);
-    showToast(`تم حذف العنصر "${title}".`);
+    showToast(pick(`تم حذف العنصر "${title}".`, `Deleted "${title}".`));
   };
 
   const isEn = displayLang === "en";
 
   return (
-    <div className="flex flex-col gap-6 lg:gap-8">
+    <div className="flex flex-col gap-6 lg:gap-8 min-w-0 w-full">
       {/* Toast Notification */}
       {toast && (
         <div
@@ -129,18 +146,20 @@ export default function TrustTickerManager({
           }}
         />
 
-        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="space-y-2">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold border border-onyx-icon/30 bg-onyx-icon/10 text-onyx-icon">
               <ShieldCheck className="w-3.5 h-3.5" />
-              شريط الثقة · TrustTicker (عربي &amp; English)
+              {pick("شريط الثقة", "Trust Ticker")}
             </span>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-onyx-text">
-              إدارة شريط الثقة (TrustTicker)
+              {pick("إدارة شريط الثقة", "Trust Ticker Management")}
             </h1>
             <p className="text-sm text-onyx-muted max-w-2xl">
-              تحكم في عناصر شريط الثقة المتحرك أسفل الهيرو — كل عنصر يحتوي على
-              اسم الأيقونة والعنوان باللغتين العربية والإنجليزية.
+              {pick(
+                "تحكم في عناصر شريط الثقة المتحرك أسفل الصفحة الرئيسية — كل عنصر يحتوي على اسم الأيقونة والعنوان بالعربية والإنجليزية.",
+                "Manage the scrolling trust ticker items below the hero — each with an icon name and bilingual title.",
+              )}
             </p>
           </div>
 
@@ -155,7 +174,7 @@ export default function TrustTickerManager({
                     : "text-onyx-muted hover:text-onyx-text"
                 }`}
               >
-                عرض بالعربي
+                {pick("عربي", "Arabic")}
               </button>
               <button
                 type="button"
@@ -166,7 +185,7 @@ export default function TrustTickerManager({
                     : "text-onyx-muted hover:text-onyx-text"
                 }`}
               >
-                English
+                {pick("إنجليزي", "English")}
               </button>
             </div>
 
@@ -179,7 +198,7 @@ export default function TrustTickerManager({
               className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl text-sm font-semibold bg-onyx-primary text-onyx-primary-text shadow-[0_8px_22px_var(--onyx-glow)] hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              <span>إضافة عنصر جديد</span>
+              <span>{pick("إضافة عنصر جديد", "Add Item")}</span>
             </button>
           </div>
         </div>
@@ -187,22 +206,28 @@ export default function TrustTickerManager({
 
       {/* ===== Live Ticker Preview Strip ===== */}
       {trustTickerItems.length > 0 && (
-        <section className="onyx-card rounded-3xl overflow-hidden">
-          <div className="px-5 py-3 border-b border-onyx-border flex items-center justify-between gap-2">
+        <section className="onyx-card rounded-3xl overflow-hidden min-w-0 w-full">
+          <div className="px-5 py-3.5 border-b border-onyx-border flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-2 text-xs font-bold text-onyx-muted">
-              <Sparkles className="w-3.5 h-3.5 text-onyx-icon" />
-              معاينة شريط الثقة ({isEn ? "English" : "العربية"})
+              <Sparkles className="w-3.5 h-3.5 text-onyx-icon shrink-0" />
+              <span>
+                {pick("معاينة شريط الثقة", "Ticker Preview")} (
+                {isEn
+                  ? pick("إنجليزي", "English")
+                  : pick("عربي", "Arabic")}
+                )
+              </span>
             </span>
-            <span className="text-[11px] font-bold text-onyx-icon tabular-nums">
-              {trustTickerItems.length} عناصر
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-onyx-icon/10 border border-onyx-icon/25 text-onyx-icon tabular-nums">
+              {trustTickerItems.length} {pick("عناصر", "items")}
             </span>
           </div>
 
           <div
             dir={isEn ? "ltr" : "rtl"}
-            className="px-5 py-4 overflow-x-auto bg-onyx-bg/50"
+            className="p-4 sm:p-5 bg-onyx-bg/50"
           >
-            <ul className="flex items-center gap-6 min-w-max">
+            <ul className="flex flex-wrap items-center gap-2.5 sm:gap-3">
               {trustTickerItems.map((item) => (
                 <li
                   key={item.id}
@@ -211,7 +236,10 @@ export default function TrustTickerManager({
                   <span className="w-8 h-8 rounded-xl border border-onyx-border bg-onyx-bg text-onyx-icon flex items-center justify-center shrink-0">
                     <TrustTickerIcon name={item.icon} className="w-4 h-4" />
                   </span>
-                  <span className="text-xs sm:text-sm font-semibold text-onyx-text whitespace-nowrap">
+                  <span
+                    dir={isEn ? "ltr" : "rtl"}
+                    className="text-xs sm:text-sm font-semibold text-onyx-text leading-snug"
+                  >
                     {item.title[displayLang]}
                   </span>
                 </li>
@@ -230,13 +258,25 @@ export default function TrustTickerManager({
           <div className="space-y-1">
             <h2 className="text-lg font-bold text-onyx-text">
               {searchQuery.trim()
-                ? "لا توجد عناصر مطابقة للبحث"
-                : "لا توجد عناصر في شريط الثقة حالياً"}
+                ? pick(
+                  "لا توجد عناصر مطابقة للبحث",
+                  "No matching trust ticker items",
+                )
+                : pick(
+                  "لا توجد عناصر في شريط الثقة حالياً",
+                  "No trust ticker items yet",
+                )}
             </h2>
             <p className="text-sm text-onyx-muted max-w-md">
               {searchQuery.trim()
-                ? "جرّب البحث باسم الأيقونة أو العنوان بالعربية أو الإنجليزية."
-                : "ابدأ بإضافة أول عنصر (اسم الأيقونة + العنوان بالعربية والإنجليزية)."}
+                ? pick(
+                  "جرّب البحث باسم الأيقونة أو العنوان بالعربية أو الإنجليزية.",
+                  "Try searching by icon name or Arabic/English title.",
+                )
+                : pick(
+                  "ابدأ بإضافة أول عنصر (اسم الأيقونة + العنوان بالعربية والإنجليزية).",
+                  "Start by adding your first item (icon name + Arabic & English title).",
+                )}
             </p>
           </div>
           {!searchQuery.trim() && (
@@ -249,58 +289,54 @@ export default function TrustTickerManager({
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-onyx-primary text-onyx-primary-text shadow-[0_8px_22px_var(--onyx-glow)] hover:opacity-95 transition-opacity cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              <span>إضافة عنصر جديد</span>
+              <span>{pick("إضافة عنصر جديد", "Add New Item")}</span>
             </button>
           )}
         </section>
       ) : (
         <section
-          aria-label="عناصر شريط الثقة"
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-5"
+          aria-label={pick("عناصر شريط الثقة", "Trust ticker items")}
+          className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 lg:gap-5 min-w-0"
         >
           {filteredItems.map((item) => (
             <article
               key={item.id}
-              className="group onyx-card rounded-2xl p-5 flex flex-col gap-4 hover:border-onyx-icon/45 transition-all"
+              className="group onyx-card rounded-2xl p-5 flex flex-col gap-4 hover:border-onyx-icon/45 transition-all min-w-0"
             >
-              <div className="flex items-start gap-3.5">
+              <div className="flex items-start gap-3.5 min-w-0">
                 <span className="w-12 h-12 rounded-2xl bg-onyx-icon/15 border border-onyx-icon/30 text-onyx-icon flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                   <TrustTickerIcon name={item.icon} className="w-5 h-5" />
                 </span>
 
-                <div className="min-w-0 flex-1 space-y-1">
+                <div className="min-w-0 flex-1 flex flex-col gap-1.5">
                   <h2
                     dir={isEn ? "ltr" : "rtl"}
-                    className="text-base font-extrabold text-onyx-text truncate"
+                    className={`w-full text-base font-extrabold text-onyx-text leading-snug break-words ${isRtl ? "text-right" : "text-left"
+                      }`}
                   >
                     {item.title[displayLang]}
                   </h2>
-                  <p
-                    dir={isEn ? "rtl" : "ltr"}
-                    className="text-xs text-onyx-muted truncate"
-                  >
-                    {isEn ? item.title.ar : item.title.en}
-                  </p>
-                  <div className="pt-1">
+
+                  <div className="flex items-center">
                     <span
                       dir="ltr"
-                      className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg border border-onyx-border bg-onyx-bg font-mono text-[11px] font-semibold text-onyx-icon"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg border border-onyx-border bg-onyx-bg font-mono text-[11px] font-semibold text-onyx-icon max-w-full"
                     >
                       <Code2 className="w-3 h-3 shrink-0" />
-                      {item.icon}
+                      <span className="truncate">{item.icon}</span>
                     </span>
                   </div>
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-onyx-border/80 flex items-center gap-2">
+              <div className="mt-auto pt-3 border-t border-onyx-border/80 flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setViewingItem(item)}
                   className="flex-1 inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-xl text-xs font-semibold border border-onyx-border bg-onyx-bg text-onyx-text hover:border-onyx-icon/50 hover:text-onyx-icon transition-all cursor-pointer"
                 >
                   <Eye className="w-3.5 h-3.5" />
-                  <span>عرض</span>
+                  <span>{pick("عرض", "View")}</span>
                 </button>
 
                 <button
@@ -312,14 +348,14 @@ export default function TrustTickerManager({
                   className="flex-1 inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-xl text-xs font-semibold border border-onyx-icon/35 bg-onyx-icon/10 text-onyx-icon hover:bg-onyx-icon/20 transition-all cursor-pointer"
                 >
                   <Pencil className="w-3.5 h-3.5" />
-                  <span>تعديل</span>
+                  <span>{pick("تعديل", "Edit")}</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setDeletingItem(item)}
-                  aria-label={`حذف ${item.title.ar}`}
-                  title="حذف"
+                  aria-label={pick(`حذف ${item.title.ar}`, `Delete ${item.title.en}`)}
+                  title={pick("حذف", "Delete")}
                   className="w-9 h-9 inline-flex items-center justify-center rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-500 dark:text-rose-400 hover:bg-rose-500/20 transition-all cursor-pointer shrink-0"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -373,14 +409,14 @@ export default function TrustTickerManager({
                   id="delete-trust-title"
                   className="text-base font-bold text-onyx-text"
                 >
-                  تأكيد حذف العنصر
+                  {pick("تأكيد حذف العنصر", "Confirm Delete")}
                 </h2>
               </div>
 
               <button
                 type="button"
                 onClick={() => setDeletingItem(null)}
-                aria-label="إغلاق"
+                aria-label={pick("إغلاق", "Close")}
                 className="w-8 h-8 rounded-lg border border-onyx-border bg-onyx-bg flex items-center justify-center text-onyx-muted hover:text-onyx-text cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -389,11 +425,17 @@ export default function TrustTickerManager({
 
             <div className="p-6 space-y-5">
               <p className="text-sm text-onyx-muted leading-relaxed">
-                هل أنت متأكد من حذف{" "}
-                <strong className="text-onyx-text">
-                  &quot;{deletingItem.title.ar} / {deletingItem.title.en}&quot;
+                {pick(
+                  "هل أنت متأكد من حذف",
+                  "Are you sure you want to delete",
+                )}{" "}
+                <strong
+                  dir={locale === "en" ? "ltr" : "rtl"}
+                  className="text-onyx-text"
+                >
+                  &quot;{deletingItem.title[locale]}&quot;
                 </strong>{" "}
-                من شريط الثقة؟
+                {pick("من شريط الثقة؟", "from the trust ticker?")}
               </p>
 
               <div className="flex items-center justify-end gap-2.5">
@@ -402,7 +444,7 @@ export default function TrustTickerManager({
                   onClick={() => setDeletingItem(null)}
                   className="px-4 py-2.5 rounded-xl text-sm font-semibold border border-onyx-border bg-onyx-phone text-onyx-text hover:bg-onyx-elevated transition-colors cursor-pointer"
                 >
-                  إلغاء
+                  {pick("إلغاء", "Cancel")}
                 </button>
                 <button
                   type="button"
@@ -410,7 +452,7 @@ export default function TrustTickerManager({
                   className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-500 transition-colors cursor-pointer"
                 >
                   <Trash2 className="w-4 h-4" />
-                  <span>تأكيد الحذف</span>
+                  <span>{pick("تأكيد الحذف", "Confirm Delete")}</span>
                 </button>
               </div>
             </div>

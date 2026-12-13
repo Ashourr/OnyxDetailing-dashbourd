@@ -18,6 +18,7 @@ export interface BookingRecord {
 
 export interface RevenuePoint {
   label: string;
+  labelEn: string;
   revenue: number;
   bookings: number;
 }
@@ -53,13 +54,13 @@ export const PERIOD_STATS: Record<PeriodKey, PeriodStats> = {
     completionRate: "94.1%",
     completionDetail: "32 من 34 زيارة مكتملة",
     chart: [
-      { label: "السبت", revenue: 920, bookings: 5 },
-      { label: "الأحد", revenue: 410, bookings: 2 },
-      { label: "الاثنين", revenue: 1180, bookings: 6 },
-      { label: "الثلاثاء", revenue: 890, bookings: 4 },
-      { label: "الأربعاء", revenue: 1340, bookings: 6 },
-      { label: "الخميس", revenue: 1120, bookings: 6 },
-      { label: "الجمعة", revenue: 980, bookings: 5 },
+      { label: "السبت", labelEn: "Sat", revenue: 920, bookings: 5 },
+      { label: "الأحد", labelEn: "Sun", revenue: 410, bookings: 2 },
+      { label: "الاثنين", labelEn: "Mon", revenue: 1180, bookings: 6 },
+      { label: "الثلاثاء", labelEn: "Tue", revenue: 890, bookings: 4 },
+      { label: "الأربعاء", labelEn: "Wed", revenue: 1340, bookings: 6 },
+      { label: "الخميس", labelEn: "Thu", revenue: 1120, bookings: 6 },
+      { label: "الجمعة", labelEn: "Fri", revenue: 980, bookings: 5 },
     ],
   },
   monthly: {
@@ -72,10 +73,10 @@ export const PERIOD_STATS: Record<PeriodKey, PeriodStats> = {
     completionRate: "96.6%",
     completionDetail: "143 من 148 زيارة مكتملة",
     chart: [
-      { label: "أسبوع 1", revenue: 6250, bookings: 33 },
-      { label: "أسبوع 2", revenue: 7180, bookings: 38 },
-      { label: "أسبوع 3", revenue: 6890, bookings: 36 },
-      { label: "أسبوع 4", revenue: 8130, bookings: 41 },
+      { label: "أسبوع 1", labelEn: "Week 1", revenue: 6250, bookings: 33 },
+      { label: "أسبوع 2", labelEn: "Week 2", revenue: 7180, bookings: 38 },
+      { label: "أسبوع 3", labelEn: "Week 3", revenue: 6890, bookings: 36 },
+      { label: "أسبوع 4", labelEn: "Week 4", revenue: 8130, bookings: 41 },
     ],
   },
   yearly: {
@@ -88,18 +89,18 @@ export const PERIOD_STATS: Record<PeriodKey, PeriodStats> = {
     completionRate: "97.4%",
     completionDetail: "1,599 زيارة بتقييم 4.9★",
     chart: [
-      { label: "يناير", revenue: 21400, bookings: 112 },
-      { label: "فبراير", revenue: 22900, bookings: 118 },
-      { label: "مارس", revenue: 26800, bookings: 138 },
-      { label: "أبريل", revenue: 28100, bookings: 145 },
-      { label: "مايو", revenue: 29400, bookings: 152 },
-      { label: "يونيو", revenue: 27600, bookings: 142 },
-      { label: "يوليو", revenue: 24900, bookings: 129 },
-      { label: "أغسطس", revenue: 25800, bookings: 133 },
-      { label: "سبتمبر", revenue: 27900, bookings: 144 },
-      { label: "أكتوبر", revenue: 30200, bookings: 156 },
-      { label: "نوفمبر", revenue: 28450, bookings: 148 },
-      { label: "ديسمبر", revenue: 25450, bookings: 125 },
+      { label: "يناير", labelEn: "Jan", revenue: 21400, bookings: 112 },
+      { label: "فبراير", labelEn: "Feb", revenue: 22900, bookings: 118 },
+      { label: "مارس", labelEn: "Mar", revenue: 26800, bookings: 138 },
+      { label: "أبريل", labelEn: "Apr", revenue: 28100, bookings: 145 },
+      { label: "مايو", labelEn: "May", revenue: 29400, bookings: 152 },
+      { label: "يونيو", labelEn: "Jun", revenue: 27600, bookings: 142 },
+      { label: "يوليو", labelEn: "Jul", revenue: 24900, bookings: 129 },
+      { label: "أغسطس", labelEn: "Aug", revenue: 25800, bookings: 133 },
+      { label: "سبتمبر", labelEn: "Sep", revenue: 27900, bookings: 144 },
+      { label: "أكتوبر", labelEn: "Oct", revenue: 30200, bookings: 156 },
+      { label: "نوفمبر", labelEn: "Nov", revenue: 28450, bookings: 148 },
+      { label: "ديسمبر", labelEn: "Dec", revenue: 25450, bookings: 125 },
     ],
   },
 };
@@ -227,22 +228,91 @@ export const ACTIVE_CREWS = [
   {
     id: "van-1",
     name: "وحدة أونيكس #01",
+    nameEn: "Onyx Unit #01",
     lead: "كريم وأحمد",
+    leadEn: "Karim & Ahmed",
     city: "فينيكس · وسط المدينة",
+    cityEn: "Phoenix · Downtown",
     currentJob: "طلاء سيراميك — بورش كايين",
+    currentJobEn: "Ceramic Coating — Porsche Cayenne",
     progress: 68,
     status: "في موقع العميل",
+    statusEn: "On Site",
   },
   {
     id: "van-2",
     name: "وحدة أونيكس #02",
+    nameEn: "Onyx Unit #02",
     lead: "عمر ويوسف",
+    leadEn: "Omar & Youssef",
     city: "تيمبي · شمال الوادي",
+    cityEn: "Tempe · North Valley",
     currentJob: "في الطريق — تصحيح طلاء BMW",
+    currentJobEn: "En Route — BMW Paint Correction",
     progress: 35,
     status: "متجه للموعد",
+    statusEn: "En Route",
   },
 ] as const;
+
+const EN_VALUE_MAP: Record<string, string> = {
+  // Sizes
+  "سيدان": "Sedan",
+  "حجم كبير": "Large / Truck",
+  // Dates
+  "اليوم": "Today",
+  "غداً": "Tomorrow",
+  "أمس": "Yesterday",
+  // Cities
+  "فينيكس": "Phoenix",
+  "سكوتسديل": "Scottsdale",
+  "تيمبي": "Tempe",
+  "تشاندلر": "Chandler",
+  "ميسا": "Mesa",
+  "جيلبرت": "Gilbert",
+  "غلينديل": "Glendale",
+  "بيوريا": "Peoria",
+  // Services
+  "تنظيف شامل": "Full Detail",
+  "طلاء سيراميك": "Ceramic Coating",
+  "تصحيح الطلاء": "Paint Correction",
+  "تنظيف داخلي عميق": "Interior Deep Clean",
+  "تنظيف خارجي": "Exterior Detail",
+  "تنظيف خارجي متكامل": "Exterior Detail",
+  "تنظيف خارجي ودوري": "Exterior & Maintenance",
+  "غسيل دوري": "Maintenance Wash",
+  // Sample customers
+  "ماركوس ت.": "Marcus T.",
+  "سارة ك.": "Sarah K.",
+  "ديف ب.": "Dave P.",
+  "أليسا ر.": "Alyssa R.",
+  "روبرت ك.": "Robert K.",
+  "نينا ف.": "Nina V.",
+  // Sample vehicles
+  "تسلا موديل 3 2023": "2023 Tesla Model 3",
+  "بورش كايين 2024": "2024 Porsche Cayenne",
+  "بي إم دبليو M340i": "BMW M340i",
+  "كاديلاك إسكاليد 2022": "2022 Cadillac Escalade",
+  "مرسيدس CLS سوداء": "Black Mercedes CLS",
+  "هوندا CR-V 2021": "2021 Honda CR-V",
+};
+
+export function localizeBookingValue(value: string, isEn: boolean): string {
+  if (!isEn) return value;
+  const trimmed = value.trim();
+  if (EN_VALUE_MAP[trimmed]) return EN_VALUE_MAP[trimmed];
+  // Convert Arabic AM/PM time suffixes (ص / م)
+  return trimmed.replace(/\s*ص$/, " AM").replace(/\s*م$/, " PM");
+}
+
+export function localizeUpdatedAt(value: string, isEn: boolean): string {
+  if (!isEn) return value;
+  if (value.trim() === "اليوم") return "Today";
+  return value
+    .replace(/^تم التحديث\s*/, "Updated ")
+    .replace(/\s*ص$/, " AM")
+    .replace(/\s*م$/, " PM");
+}
 
 export interface NotificationItem {
   id: string;

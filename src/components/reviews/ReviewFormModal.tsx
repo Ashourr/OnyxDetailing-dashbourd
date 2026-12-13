@@ -4,6 +4,7 @@ import { useState, useEffect, type FormEvent } from "react";
 import { Star, X } from "lucide-react";
 import type { ReviewStatus } from "@/data/reviews";
 import type { ReviewInput } from "@/components/providers/DashboardContentProvider";
+import { useLocale } from "@/components/providers/LocaleProvider";
 
 interface ReviewFormModalProps {
   defaultStatus?: ReviewStatus;
@@ -19,6 +20,7 @@ export default function ReviewFormModal({
   onClose,
   onSave,
 }: ReviewFormModalProps) {
+  const { pick } = useLocale();
   const [name, setName] = useState("");
   const [car, setCar] = useState("");
   const [stars, setStars] = useState(5);
@@ -41,7 +43,12 @@ export default function ReviewFormModal({
     const cleanText = text.trim();
 
     if (!cleanName || !cleanCar || !cleanText) {
-      setFormError("يرجى ملء اسم العميل ونوع السيارة ونص التقييم.");
+      setFormError(
+        pick(
+          "يرجى ملء اسم العميل ونوع السيارة ونص التقييم.",
+          "Please fill in customer name, vehicle, and review text.",
+        ),
+      );
       return;
     }
 
@@ -77,14 +84,14 @@ export default function ReviewFormModal({
               id="review-form-title"
               className="text-base font-bold text-onyx-text"
             >
-              إضافة تقييم جديد
+              {pick("إضافة تقييم جديد", "Add New Review")}
             </h2>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            aria-label="إغلاق"
+            aria-label={pick("إغلاق", "Close")}
             className="w-8 h-8 rounded-lg border border-onyx-border bg-onyx-bg flex items-center justify-center text-onyx-muted hover:text-onyx-text cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -101,7 +108,7 @@ export default function ReviewFormModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <label className="flex flex-col gap-1">
               <span className="text-xs font-semibold text-onyx-muted">
-                اسم العميل
+                {pick("اسم العميل", "Customer Name")}
               </span>
               <input
                 type="text"
@@ -110,14 +117,14 @@ export default function ReviewFormModal({
                   setName(e.target.value);
                   setFormError(null);
                 }}
-                placeholder="مثال: أحمد علي"
+                placeholder={pick("مثال: أحمد علي", "e.g. Alex Morgan")}
                 className={fieldClass}
               />
             </label>
 
             <label className="flex flex-col gap-1">
               <span className="text-xs font-semibold text-onyx-muted">
-                نوع السيارة
+                {pick("نوع السيارة", "Vehicle")}
               </span>
               <input
                 type="text"
@@ -126,7 +133,7 @@ export default function ReviewFormModal({
                   setCar(e.target.value);
                   setFormError(null);
                 }}
-                placeholder="مثال: BMW X5 2023"
+                placeholder={pick("مثال: BMW X5 2023", "e.g. BMW X5 2023")}
                 className={fieldClass}
               />
             </label>
@@ -136,7 +143,7 @@ export default function ReviewFormModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-center">
             <div className="flex flex-col gap-1.5">
               <span className="text-xs font-semibold text-onyx-muted">
-                التقييم ({stars} من 5)
+                {pick(`التقييم (${stars} من 5)`, `Rating (${stars} of 5)`)}
               </span>
               <div className="inline-flex items-center gap-1 rounded-xl border border-onyx-border bg-onyx-bg px-3 py-2 w-fit">
                 {[1, 2, 3, 4, 5].map((num) => (
@@ -144,7 +151,7 @@ export default function ReviewFormModal({
                     key={num}
                     type="button"
                     onClick={() => setStars(num)}
-                    aria-label={`${num} نجوم`}
+                    aria-label={pick(`${num} نجوم`, `${num} stars`)}
                     className="p-0.5 cursor-pointer transition-transform hover:scale-110"
                   >
                     <Star
@@ -161,7 +168,7 @@ export default function ReviewFormModal({
 
             <label className="flex flex-col gap-1">
               <span className="text-xs font-semibold text-onyx-muted">
-                الحالة
+                {pick("الحالة", "Status")}
               </span>
               <select
                 value={status}
@@ -169,10 +176,10 @@ export default function ReviewFormModal({
                 className={fieldClass}
               >
                 <option value="approved" className="bg-onyx-surface">
-                  معتمد ومنشور مباشرة
+                  {pick("معتمد ومنشور مباشرة", "Approved & Published")}
                 </option>
                 <option value="pending" className="bg-onyx-surface">
-                  قيد المراجعة (طلبات التقييمات)
+                  {pick("قيد المراجعة (طلبات التقييمات)", "Pending Review Queue")}
                 </option>
               </select>
             </label>
@@ -180,7 +187,7 @@ export default function ReviewFormModal({
 
           <label className="flex flex-col gap-1">
             <span className="text-xs font-semibold text-onyx-muted">
-              نص التقييم
+              {pick("نص التقييم", "Review Text")}
             </span>
             <textarea
               rows={3}
@@ -189,7 +196,7 @@ export default function ReviewFormModal({
                 setText(e.target.value);
                 setFormError(null);
               }}
-              placeholder="اكتب رأي العميل..."
+              placeholder={pick("اكتب رأي العميل...", "Write customer feedback...")}
               className={`${fieldClass} resize-none leading-relaxed`}
             />
           </label>
@@ -201,13 +208,13 @@ export default function ReviewFormModal({
             onClick={onClose}
             className="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-onyx-border bg-onyx-phone text-onyx-text hover:bg-onyx-elevated transition-colors cursor-pointer"
           >
-            إلغاء
+            {pick("إلغاء", "Cancel")}
           </button>
           <button
             type="submit"
             className="px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-onyx-primary text-onyx-primary-text shadow-[0_6px_18px_var(--onyx-glow)] hover:opacity-95 transition-opacity cursor-pointer"
           >
-            إضافة التقييم
+            {pick("إضافة التقييم", "Add Review")}
           </button>
         </div>
       </form>

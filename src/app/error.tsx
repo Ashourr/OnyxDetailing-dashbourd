@@ -4,12 +4,15 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { AlertTriangle, RotateCw, Home } from "lucide-react";
 
+import { useLocale } from "@/components/providers/LocaleProvider";
+
 interface ErrorProps {
   error: unknown;
   retry: () => void;
 }
 
 export default function DashboardError({ error, retry }: ErrorProps) {
+  const { pick } = useLocale();
   useEffect(() => {
     console.error(error);
   }, [error]);
@@ -23,11 +26,13 @@ export default function DashboardError({ error, retry }: ErrorProps) {
 
         <div className="space-y-2">
           <h1 className="text-2xl sm:text-3xl font-bold text-onyx-text">
-            حدث خطأ في لوحة التحكم
+            {pick("حدث خطأ في لوحة التحكم", "Dashboard Error")}
           </h1>
           <p className="text-sm text-onyx-muted leading-relaxed">
-            تعذّر تحميل هذه الصفحة مؤقتاً. جرّب إعادة المحاولة أو العودة إلى
-            الرئيسية.
+            {pick(
+              "تعذّر تحميل هذه الصفحة مؤقتاً. جرّب إعادة المحاولة أو العودة إلى الرئيسية.",
+              "Unable to load this page right now. Try again or return to the dashboard home.",
+            )}
           </p>
         </div>
 
@@ -38,7 +43,7 @@ export default function DashboardError({ error, retry }: ErrorProps) {
             className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold bg-onyx-primary text-onyx-primary-text shadow-[0_8px_22px_var(--onyx-glow)] hover:opacity-95 cursor-pointer"
           >
             <RotateCw className="w-4 h-4" />
-            <span>إعادة المحاولة</span>
+            <span>{pick("إعادة المحاولة", "Retry")}</span>
           </button>
 
           <Link
@@ -46,7 +51,7 @@ export default function DashboardError({ error, retry }: ErrorProps) {
             className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold border border-onyx-border bg-onyx-phone text-onyx-text hover:border-onyx-icon/50"
           >
             <Home className="w-4 h-4 text-onyx-icon" />
-            <span>العودة للرئيسية</span>
+            <span>{pick("العودة للرئيسية", "Back to Home")}</span>
           </Link>
         </div>
       </section>

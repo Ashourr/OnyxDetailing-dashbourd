@@ -6,8 +6,11 @@ import TrustTickerManager from "@/components/trust-ticker/TrustTickerManager";
 export default function TrustTickerPage() {
   return (
     <DashboardShell
-      searchPlaceholder="ابحث بالعنوان (عربي أو إنجليزي) أو اسم الأيقونة..."
-      primaryActionLabel="إضافة عنصر"
+      searchPlaceholder={{
+        ar: "ابحث بالعنوان (عربي أو إنجليزي) أو اسم الأيقونة...",
+        en: "Search by title or icon name...",
+      }}
+      primaryActionLabel={{ ar: "إضافة عنصر", en: "Add Item" }}
     >
       {({ searchQuery, quickAddOpen, onCloseQuickAdd }) => (
         <TrustTickerManager
