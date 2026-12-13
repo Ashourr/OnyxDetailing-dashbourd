@@ -13,19 +13,16 @@ import {
   Star,
   Car,
   Truck,
-  Sparkles,
 } from "lucide-react";
 import {
   useDashboardContent,
   type PricingPackageInput,
-  type PricingAddonInput,
 } from "@/components/providers/DashboardContentProvider";
 import { useLocale } from "@/components/providers/LocaleProvider";
 import type { ContentLocale } from "@/data/types";
-import type { PricingAddonItem, PricingPackageItem } from "@/data/pricing";
+import type { PricingPackageItem } from "@/data/pricing";
 import PricingPackageFormModal from "./PricingPackageFormModal";
 import PricingPackageDetailModal from "./PricingPackageDetailModal";
-import PricingAddonModal from "./PricingAddonModal";
 
 interface PricingManagerProps {
   searchQuery: string;
@@ -34,10 +31,6 @@ interface PricingManagerProps {
 }
 
 type VehicleSize = "sedan" | "suv";
-
-type DeleteTarget =
-  | { type: "package"; item: PricingPackageItem }
-  | { type: "addon"; item: PricingAddonItem };
 
 export default function PricingManager({
   searchQuery,
@@ -49,13 +42,9 @@ export default function PricingManager({
     addPricingPackage,
     updatePricingPackage,
     deletePricingPackage,
-    pricingAddons,
-    addPricingAddon,
-    updatePricingAddon,
-    deletePricingAddon,
   } = useDashboardContent();
 
-  const { locale, isRtl, pick } = useLocale();
+  const { locale, pick } = useLocale();
   const [langOverride, setLangOverride] = useState<{
     base: ContentLocale;
     lang: ContentLocale;
@@ -71,14 +60,10 @@ export default function PricingManager({
   const [editingPkg, setEditingPkg] = useState<PricingPackageItem | null>(null);
   const [viewingPkg, setViewingPkg] = useState<PricingPackageItem | null>(null);
 
-  // Addon modals state
-  const [addonFormOpen, setAddonFormOpen] = useState(false);
-  const [editingAddon, setEditingAddon] = useState<PricingAddonItem | null>(
+  // Delete & toast state
+  const [deletingPkg, setDeletingPkg] = useState<PricingPackageItem | null>(
     null,
   );
-
-  // Shared delete & toast state
-  const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   const showToast = (message: string) => {
@@ -112,18 +97,6 @@ export default function PricingManager({
     );
   }, [pricingPackages, searchQuery]);
 
-  const filteredAddons = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return pricingAddons;
-
-    return pricingAddons.filter(
-      (addon) =>
-        addon.label.ar.toLowerCase().includes(q) ||
-        addon.label.en.toLowerCase().includes(q) ||
-        String(addon.price).includes(q),
-    );
-  }, [pricingAddons, searchQuery]);
-
   const handleSavePackage = (input: PricingPackageInput) => {
     if (activeEditingPkg) {
       updatePricingPackage(activeEditingPkg.id, input);
@@ -145,47 +118,16 @@ export default function PricingManager({
     setEditingPkg(null);
   };
 
-  const handleSaveAddon = (input: PricingAddonInput) => {
-    if (editingAddon) {
-      updatePricingAddon(editingAddon.id, input);
-      showToast(
-        pick(
-          `تم تعديل الإضافة "${input.label.ar}" بنجاح.`,
-          `Updated add-on "${input.label.en}" successfully.`,
-        ),
-      );
-    } else {
-      addPricingAddon(input);
-      showToast(
-        pick(
-          `تمت إضافة "${input.label.ar}" بنجاح.`,
-          `Added "${input.label.en}" successfully.`,
-        ),
-      );
-    }
-    setEditingAddon(null);
-  };
-
   const confirmDelete = () => {
-    if (!deleteTarget) return;
-    if (deleteTarget.type === "package") {
-      deletePricingPackage(deleteTarget.item.id);
-      showToast(
-        pick(
-          `تم حذف باقة "${deleteTarget.item.title.ar}".`,
-          `Deleted package "${deleteTarget.item.title.en}".`,
-        ),
-      );
-    } else {
-      deletePricingAddon(deleteTarget.item.id);
-      showToast(
-        pick(
-          `تم حذف الإضافة "${deleteTarget.item.label.ar}".`,
-          `Deleted add-on "${deleteTarget.item.label.en}".`,
-        ),
-      );
-    }
-    setDeleteTarget(null);
+    if (!deletingPkg) return;
+    deletePricingPackage(deletingPkg.id);
+    showToast(
+      pick(
+        `تم حذف باقة "${deletingPkg.title.ar}".`,
+        `Deleted package "${deletingPkg.title.en}".`,
+      ),
+    );
+    setDeletingPkg(null);
   };
 
   const isEn = displayLang === "en";
@@ -222,15 +164,15 @@ export default function PricingManager({
           <div className="space-y-2">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold border border-onyx-icon/30 bg-onyx-icon/10 text-onyx-icon">
               <BadgeDollarSign className="w-3.5 h-3.5" />
-              {pick("الباقات والإضافات", "Packages & Add-ons")}
+              {pick("باقات الأسعار", "Pricing Packages")}
             </span>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-onyx-text">
               {pick("إدارة الأسعار والباقات", "Pricing & Packages")}
             </h1>
             <p className="text-sm text-onyx-muted max-w-2xl">
               {pick(
-                "تحكم في باقات الأسعار حسب حجم السيارة (سيدان / SUV) والخدمات الإضافية (Add-ons) باللغتين العربية والإنجليزية.",
-                "Manage pricing tiers by vehicle size (Sedan / SUV) and optional add-ons in Arabic & English.",
+                "تحكم في باقات الأسعار حسب حجم السيارة (سيدان / SUV) باللغتين العربية والإنجليزية.",
+                "Manage pricing tiers by vehicle size (Sedan / SUV) in Arabic & English.",
               )}
             </p>
           </div>
@@ -439,9 +381,7 @@ export default function PricingManager({
 
                     <button
                       type="button"
-                      onClick={() =>
-                        setDeleteTarget({ type: "package", item: pkg })
-                      }
+                      onClick={() => setDeletingPkg(pkg)}
                       aria-label={pick(`حذف باقة ${pkg.title.ar}`, `Delete package ${pkg.title.en}`)}
                       title={pick("حذف الباقة", "Delete package")}
                       className="w-9 h-9 inline-flex items-center justify-center rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-500 dark:text-rose-400 hover:bg-rose-500/20 transition-all cursor-pointer shrink-0"
@@ -452,103 +392,6 @@ export default function PricingManager({
                 </article>
               );
             })}
-          </div>
-        )}
-      </section>
-
-      {/* ===== Section 2: Add-ons ===== */}
-      <section aria-label={pick("الخدمات الإضافية", "Optional add-ons")} className="flex flex-col gap-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-lg sm:text-xl font-extrabold text-onyx-text">
-              {pick(
-                `الإضافات الاختيارية (${pricingAddons.length})`,
-                `Optional Add-ons (${pricingAddons.length})`,
-              )}
-            </h2>
-            <p className="text-xs sm:text-sm text-onyx-muted">
-              {pick(
-                "خدمات إضافية يمكن للعميل إضافتها على أي باقة",
-                "Extra services customers can bolt onto any package",
-              )}
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              setEditingAddon(null);
-              setAddonFormOpen(true);
-            }}
-            className="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl text-xs sm:text-sm font-semibold border border-onyx-icon/40 bg-onyx-icon/15 text-onyx-icon hover:bg-onyx-icon/25 transition-colors cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            <span>{pick("إضافة خدمة إضافية", "Add New Add-on")}</span>
-          </button>
-        </div>
-
-        {filteredAddons.length === 0 ? (
-          <div className="onyx-card rounded-3xl p-8 text-center text-sm text-onyx-muted">
-            {pick(
-              "لا توجد خدمات إضافية مطابقة للبحث الحالي.",
-              "No add-ons match your search.",
-            )}
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {filteredAddons.map((addon) => (
-              <article
-                key={addon.id}
-                className="onyx-card rounded-2xl px-5 py-4 flex items-center justify-between gap-4 hover:border-onyx-icon/45 transition-all"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <span className="w-10 h-10 rounded-xl bg-onyx-icon/10 border border-onyx-icon/25 text-onyx-icon flex items-center justify-center shrink-0">
-                    <Sparkles className="w-4 h-4" />
-                  </span>
-                  <div className="min-w-0">
-                    <h3
-                      dir={isEn ? "ltr" : "rtl"}
-                      className={`text-sm sm:text-base font-bold text-onyx-text leading-snug ${
-                        isRtl ? "text-right" : "text-left"
-                      }`}
-                    >
-                      {addon.label[displayLang]}
-                    </h3>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 shrink-0">
-                  <span className="px-3 py-1 rounded-xl bg-onyx-icon/15 border border-onyx-icon/30 text-sm font-extrabold tabular-nums text-onyx-icon">
-                    ${addon.price}
-                  </span>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setEditingAddon(addon);
-                      setAddonFormOpen(true);
-                    }}
-                    aria-label={pick(`تعديل ${addon.label.ar}`, `Edit ${addon.label.en}`)}
-                    title={pick("تعديل", "Edit")}
-                    className="w-8 h-8 inline-flex items-center justify-center rounded-xl border border-onyx-border bg-onyx-bg text-onyx-muted hover:text-onyx-icon hover:border-onyx-icon/50 transition-colors cursor-pointer"
-                  >
-                    <Pencil className="w-3.5 h-3.5" />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setDeleteTarget({ type: "addon", item: addon })
-                    }
-                    aria-label={pick(`حذف ${addon.label.ar}`, `Delete ${addon.label.en}`)}
-                    title={pick("حذف", "Delete")}
-                    className="w-8 h-8 inline-flex items-center justify-center rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-500 dark:text-rose-400 hover:bg-rose-500/20 transition-colors cursor-pointer"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </article>
-            ))}
           </div>
         )}
       </section>
@@ -573,29 +416,16 @@ export default function PricingManager({
           setEditingPkg(pkg);
           setPkgFormOpen(true);
         }}
-        onDelete={(pkg) => setDeleteTarget({ type: "package", item: pkg })}
+        onDelete={(pkg) => setDeletingPkg(pkg)}
       />
 
-      {/* ===== Add-on Add / Edit Modal ===== */}
-      {addonFormOpen && (
-        <PricingAddonModal
-          key={editingAddon?.id ?? "new-addon"}
-          initialItem={editingAddon}
-          onClose={() => {
-            setAddonFormOpen(false);
-            setEditingAddon(null);
-          }}
-          onSave={handleSaveAddon}
-        />
-      )}
-
       {/* ===== Delete Confirmation Modal ===== */}
-      {deleteTarget && (
+      {deletingPkg && (
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="delete-pricing-title"
-          onClick={() => setDeleteTarget(null)}
+          onClick={() => setDeletingPkg(null)}
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
         >
           <div
@@ -611,15 +441,13 @@ export default function PricingManager({
                   id="delete-pricing-title"
                   className="text-base font-bold text-onyx-text"
                 >
-                  {deleteTarget.type === "package"
-                    ? pick("تأكيد حذف الباقة", "Confirm Delete Package")
-                    : pick("تأكيد حذف الخدمة الإضافية", "Confirm Delete Add-on")}
+                  {pick("تأكيد حذف الباقة", "Confirm Delete Package")}
                 </h2>
               </div>
 
               <button
                 type="button"
-                onClick={() => setDeleteTarget(null)}
+                onClick={() => setDeletingPkg(null)}
                 aria-label={pick("إغلاق", "Close")}
                 className="w-8 h-8 rounded-lg border border-onyx-border bg-onyx-bg flex items-center justify-center text-onyx-muted hover:text-onyx-text cursor-pointer"
               >
@@ -630,23 +458,22 @@ export default function PricingManager({
             <div className="p-6 space-y-5">
               <p className="text-sm text-onyx-muted leading-relaxed">
                 {pick(
-                  "هل أنت متأكد من حذف",
-                  "Are you sure you want to delete",
+                  "هل أنت متأكد من حذف الباقة",
+                  "Are you sure you want to delete package",
                 )}{" "}
-                <strong className="text-onyx-text">
-                  &quot;
-                  {deleteTarget.type === "package"
-                    ? `${deleteTarget.item.title.ar} / ${deleteTarget.item.title.en}`
-                    : `${deleteTarget.item.label.ar} / ${deleteTarget.item.label.en}`}
-                  &quot;
+                <strong
+                  dir={locale === "en" ? "ltr" : "rtl"}
+                  className="text-onyx-text"
+                >
+                  &quot;{deletingPkg.title[locale]}&quot;
                 </strong>
-                ?
+                {pick("؟", "?")}
               </p>
 
               <div className="flex items-center justify-end gap-2.5">
                 <button
                   type="button"
-                  onClick={() => setDeleteTarget(null)}
+                  onClick={() => setDeletingPkg(null)}
                   className="px-4 py-2.5 rounded-xl text-sm font-semibold border border-onyx-border bg-onyx-phone text-onyx-text hover:bg-onyx-elevated transition-colors cursor-pointer"
                 >
                   {pick("إلغاء", "Cancel")}

@@ -162,25 +162,25 @@ export default function DashboardOverview({
       icon: CalendarCheck2,
       accent: false,
     },
-    {
-      title: pick("متوسط قيمة الزيارة", "Avg. Ticket Value"),
-      value: stats.avgTicket,
-      trend: stats.avgTicketTrend,
-      sub: pick(
-        "أعلى طلب على السيراميك والشامل",
-        "Highest demand on Ceramic & Full Detail",
-      ),
-      icon: TrendingUp,
-      accent: false,
-    },
-    {
-      title: pick("معدل الإنجاز والرضا", "Completion & Rating"),
-      value: stats.completionRate,
-      trend: "4.9 ★",
-      sub: pick(stats.completionDetail, "Verified customer visits · 4.9★"),
-      icon: CheckCircle2,
-      accent: false,
-    },
+    // {
+    //   title: pick("متوسط قيمة الزيارة", "Avg. Ticket Value"),
+    //   value: stats.avgTicket,
+    //   trend: stats.avgTicketTrend,
+    //   sub: pick(
+    //     "أعلى طلب على السيراميك والشامل",
+    //     "Highest demand on Ceramic & Full Detail",
+    //   ),
+    //   icon: TrendingUp,
+    //   accent: false,
+    // },
+    // {
+    //   title: pick("معدل الإنجاز والرضا", "Completion & Rating"),
+    //   value: stats.completionRate,
+    //   trend: "4.9 ★",
+    //   sub: pick(stats.completionDetail, "Verified customer visits · 4.9★"),
+    //   icon: CheckCircle2,
+    //   accent: false,
+    // },
   ];
 
   return (
@@ -227,11 +227,10 @@ export default function DashboardOverview({
                 type="button"
                 onClick={() => setPeriod(item.key)}
                 aria-pressed={period === item.key}
-                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
-                  period === item.key
-                    ? "bg-onyx-primary text-onyx-primary-text shadow-md"
-                    : "text-onyx-muted hover:text-onyx-text"
-                }`}
+                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${period === item.key
+                  ? "bg-onyx-primary text-onyx-primary-text shadow-md"
+                  : "text-onyx-muted hover:text-onyx-text"
+                  }`}
               >
                 {item.label}
               </button>
@@ -243,18 +242,17 @@ export default function DashboardOverview({
       {/* ===== 4 KPI Stat Cards ===== */}
       <section
         aria-label={pick("المؤشرات الرئيسية", "Key metrics")}
-        className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 lg:gap-5"
+        className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:gap-5"
       >
         {kpiCards.map((card) => {
           const Icon = card.icon;
           return (
             <article
               key={card.title}
-              className={`relative onyx-card rounded-2xl p-5 sm:p-6 flex flex-col gap-4 overflow-hidden hover:border-onyx-icon/45 transition-all ${
-                card.accent
-                  ? "border-onyx-icon/40 shadow-[0_14px_35px_-16px_var(--onyx-glow)]"
-                  : ""
-              }`}
+              className={`relative onyx-card rounded-2xl p-5 sm:p-6 flex flex-col gap-4 overflow-hidden hover:border-onyx-icon/45 transition-all ${card.accent
+                ? "border-onyx-icon/40 shadow-[0_14px_35px_-16px_var(--onyx-glow)]"
+                : ""
+                }`}
             >
               {card.accent && (
                 <div
@@ -268,11 +266,10 @@ export default function DashboardOverview({
                   {card.title}
                 </span>
                 <span
-                  className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${
-                    card.accent
-                      ? "border-onyx-icon/40 bg-onyx-icon/15 text-onyx-icon"
-                      : "border-onyx-border bg-onyx-phone text-onyx-icon"
-                  }`}
+                  className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${card.accent
+                    ? "border-onyx-icon/40 bg-onyx-icon/15 text-onyx-icon"
+                    : "border-onyx-border bg-onyx-phone text-onyx-icon"
+                    }`}
                 >
                   <Icon className="w-4 h-4" />
                 </span>
@@ -299,30 +296,7 @@ export default function DashboardOverview({
       {/* ===== Analytics Row ===== */}
       <section
         id="analytics"
-        className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6"
       >
-        <div className="lg:col-span-8 onyx-card rounded-3xl p-5 sm:p-6 flex flex-col gap-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="text-lg font-bold text-onyx-text">
-                {pick("تحليل الإيرادات والحجوزات", "Revenue & Bookings")}
-              </h2>
-              <p className="text-xs sm:text-sm text-onyx-muted mt-0.5">
-                {pick(
-                  "حرّك المؤشر على أي عمود لعرض تفاصيل الإيراد وعدد الزيارات",
-                  "Hover any bar to inspect revenue and visit counts",
-                )}
-              </p>
-            </div>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border border-onyx-border bg-onyx-bg text-onyx-muted">
-              <Sparkles className="w-3.5 h-3.5 text-onyx-icon" />
-              {pick("البيانات بالدولار ($)", "Amounts in USD ($)")}
-            </span>
-          </div>
-
-          <RevenueChart data={stats.chart} />
-        </div>
-
         <div
           id="services"
           className="lg:col-span-4 onyx-card rounded-3xl p-5 sm:p-6 flex flex-col gap-5"
@@ -402,11 +376,10 @@ export default function DashboardOverview({
                 key={tab.key}
                 type="button"
                 onClick={() => setStatusFilter(tab.key)}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                  statusFilter === tab.key
-                    ? "bg-onyx-primary text-onyx-primary-text shadow-sm"
-                    : "border border-onyx-border bg-onyx-bg text-onyx-muted hover:text-onyx-text"
-                }`}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${statusFilter === tab.key
+                  ? "bg-onyx-primary text-onyx-primary-text shadow-sm"
+                  : "border border-onyx-border bg-onyx-bg text-onyx-muted hover:text-onyx-text"
+                  }`}
               >
                 {tab.label}
               </button>
@@ -563,67 +536,6 @@ export default function DashboardOverview({
             </tbody>
           </table>
         </div>
-      </section>
-
-      {/* ===== Active Mobile Crews ===== */}
-      <section
-        id="crew"
-        className="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6"
-      >
-        {ACTIVE_CREWS.map((crew) => (
-          <article
-            key={crew.id}
-            className="onyx-card rounded-3xl p-5 sm:p-6 flex flex-col gap-4"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <span className="w-11 h-11 rounded-2xl bg-onyx-icon/15 border border-onyx-icon/30 flex items-center justify-center text-onyx-icon shrink-0">
-                  <Truck className="w-5 h-5" />
-                </span>
-                <div>
-                  <h3 className="text-base font-bold text-onyx-text">
-                    {isEn ? crew.nameEn : crew.name}
-                  </h3>
-                  <p className="text-xs text-onyx-muted">
-                    {pick(`الفريق: ${crew.lead}`, `Crew: ${crew.leadEn}`)}
-                  </p>
-                </div>
-              </div>
-
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border border-onyx-icon/30 bg-onyx-icon/10 text-onyx-icon">
-                <span className="w-1.5 h-1.5 rounded-full bg-onyx-icon animate-pulse" />
-                {isEn ? crew.statusEn : crew.status}
-              </span>
-            </div>
-
-            <div className="flex flex-col gap-1.5 text-sm">
-              <p className="font-semibold text-onyx-text">
-                {isEn ? crew.currentJobEn : crew.currentJob}
-              </p>
-              <p className="inline-flex items-center gap-1.5 text-xs text-onyx-muted">
-                <MapPin className="w-3.5 h-3.5 text-onyx-icon" />
-                {isEn ? crew.cityEn : crew.city}
-              </p>
-            </div>
-
-            <div className="space-y-1.5 pt-2">
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-onyx-muted">
-                  {pick("تقدّم المهمة", "Job Progress")}
-                </span>
-                <span className="font-bold tabular-nums text-onyx-icon">
-                  {crew.progress}%
-                </span>
-              </div>
-              <div className="h-2 w-full rounded-full bg-onyx-elevated overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-gradient-to-l from-onyx-icon to-cyan-500/70"
-                  style={{ width: `${crew.progress}%` }}
-                />
-              </div>
-            </div>
-          </article>
-        ))}
       </section>
 
       <QuickBookingModal

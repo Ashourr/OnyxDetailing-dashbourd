@@ -7,8 +7,8 @@ export default function PricingPage() {
   return (
     <DashboardShell
       searchPlaceholder={{
-        ar: "ابحث في الباقات، المميزات، أو الإضافات (عربي أو إنجليزي)...",
-        en: "Search packages, features, or add-ons...",
+        ar: "ابحث في الباقات أو المميزات (عربي أو إنجليزي)...",
+        en: "Search packages or features...",
       }}
       primaryActionLabel={{ ar: "إضافة باقة", en: "Add Package" }}
     >
